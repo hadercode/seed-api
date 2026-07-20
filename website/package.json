@@ -3,9 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "docusaurus": "npx docusaurus",
-    "start": "npx docusaurus start",
-    "build": "npx docusaurus build",
+    "docusaurus": "npx @docusaurus/core",
+    "start": "npx @docusaurus/core start",
+    "build": "npx @docusaurus/core build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
