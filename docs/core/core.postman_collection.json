@@ -23,8 +23,8 @@
               "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/auth/login",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "auth", "login"]
             }
           }
@@ -44,8 +44,8 @@
               "raw": "{\n  \"email\": \"user@example.com\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/forgot-password",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/auth/forgot-password",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "auth", "forgot-password"]
             }
           }
@@ -65,8 +65,8 @@
               "raw": "{\n  \"token\": \"<RESET_TOKEN_HERE>\",\n  \"newPassword\": \"NewPassword123!\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/reset-password",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/auth/reset-password",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "auth", "reset-password"]
             }
           }
@@ -82,8 +82,8 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/me",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/auth/me",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "auth", "me"]
             }
           }
@@ -93,7 +93,7 @@
   ],
   "variable": [
     {
-      "key": "baseUrl",
+      "key": "BASE_URL",
       "value": "http://localhost:3000"
     },
     {

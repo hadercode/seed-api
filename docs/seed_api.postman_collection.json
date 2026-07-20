@@ -24,8 +24,8 @@
               "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/auth/login",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "auth", "login"]
             }
           }
@@ -45,8 +45,8 @@
               "raw": "{\n  \"email\": \"user@example.com\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/forgot-password",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/auth/forgot-password",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "auth", "forgot-password"]
             }
           }
@@ -66,8 +66,8 @@
               "raw": "{\n  \"token\": \"<RESET_TOKEN_HERE>\",\n  \"newPassword\": \"NewPassword123!\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/reset-password",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/auth/reset-password",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "auth", "reset-password"]
             }
           }
@@ -83,8 +83,8 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/me",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/auth/me",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "auth", "me"]
             }
           }
@@ -107,8 +107,8 @@
               "raw": "{\n  \"email\": \"nuevo.usuario@empresa.com\",\n  \"firstName\": \"Nuevo\",\n  \"lastName\": \"Usuario\",\n  \"roleIds\": []\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/users",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "users"]
             }
           }
@@ -125,8 +125,8 @@
               "raw": "{\n  \"token\": \"{{activationToken}}\",\n  \"newPassword\": \"SecurePassword123!\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users/activate",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/users/activate",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "users", "activate"]
             }
           }
@@ -140,8 +140,8 @@
               { "key": "Authorization", "value": "Bearer {{accessToken}}" }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users/:userId/resend-activation",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/users/:userId/resend-activation",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "users", ":userId", "resend-activation"],
               "variable": [
                 { "key": "userId", "value": "USER_ID_HERE" }
@@ -157,8 +157,8 @@
               { "key": "Authorization", "value": "Bearer {{accessToken}}" }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users?page=1&limit=10&search=&isActive=true",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/users?page=1&limit=10&search=&isActive=true",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "users"],
               "query": [
                 { "key": "page", "value": "1" },
@@ -177,8 +177,8 @@
               { "key": "Authorization", "value": "Bearer {{accessToken}}" }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users/:userId",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/users/:userId",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "users", ":userId"],
               "variable": [
                 { "key": "userId", "value": "USER_ID_HERE" }
@@ -199,8 +199,8 @@
               "raw": "{\n  \"firstName\": \"Nuevo Nombre\",\n  \"lastName\": \"Nuevo Apellido\",\n  \"roleIds\": []\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users/:userId",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/users/:userId",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "users", ":userId"],
               "variable": [
                 { "key": "userId", "value": "USER_ID_HERE" }
@@ -216,8 +216,8 @@
               { "key": "Authorization", "value": "Bearer {{accessToken}}" }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users/:userId",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/users/:userId",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "users", ":userId"],
               "variable": [
                 { "key": "userId", "value": "USER_ID_HERE" }
@@ -238,8 +238,8 @@
               { "key": "Authorization", "value": "Bearer {{accessToken}}" }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/roles?page=1&limit=10&search=&isActive=true",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/roles?page=1&limit=10&search=&isActive=true",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "roles"],
               "query": [
                 { "key": "page", "value": "1" },
@@ -258,8 +258,8 @@
               { "key": "Authorization", "value": "Bearer {{accessToken}}" }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/roles/:roleId",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/roles/:roleId",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "roles", ":roleId"],
               "variable": [
                 { "key": "roleId", "value": "ROLE_ID_HERE" }
@@ -280,8 +280,8 @@
               "raw": "{\n  \"code\": \"AUDITOR\",\n  \"name\": \"Auditor de Operaciones\",\n  \"description\": \"Rol de solo lectura para reportes e inspecciones\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/roles",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/roles",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "roles"]
             }
           }
@@ -299,8 +299,8 @@
               "raw": "{\n  \"name\": \"Auditor Senior de Operaciones\",\n  \"description\": \"Rol de solo lectura para auditorías internas y externas\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/roles/:roleId",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/roles/:roleId",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "roles", ":roleId"],
               "variable": [
                 { "key": "roleId", "value": "ROLE_ID_HERE" }
@@ -321,8 +321,8 @@
               "raw": "{\n  \"isActive\": false\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/roles/:roleId/status",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/roles/:roleId/status",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "roles", ":roleId", "status"],
               "variable": [
                 { "key": "roleId", "value": "ROLE_ID_HERE" }
@@ -338,8 +338,8 @@
               { "key": "Authorization", "value": "Bearer {{accessToken}}" }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/roles/:roleId",
-              "host": ["{{baseUrl}}"],
+              "raw": "{{BASE_URL}}/api/v1/roles/:roleId",
+              "host": ["{{BASE_URL}}"],
               "path": ["api", "v1", "roles", ":roleId"],
               "variable": [
                 { "key": "roleId", "value": "ROLE_ID_HERE" }
@@ -352,7 +352,7 @@
   ],
   "variable": [
     {
-      "key": "baseUrl",
+      "key": "BASE_URL",
       "value": "http://localhost:3000"
     },
     {

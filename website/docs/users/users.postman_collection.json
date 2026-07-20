@@ -19,8 +19,8 @@
           "raw": "{\n  \"email\": \"nuevo.usuario@empresa.com\",\n  \"firstName\": \"Nuevo\",\n  \"lastName\": \"Usuario\",\n  \"roleIds\": []\n}"
         },
         "url": {
-          "raw": "{{baseUrl}}/api/v1/users",
-          "host": ["{{baseUrl}}"],
+          "raw": "{{BASE_URL}}/api/v1/users",
+          "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "users"]
         }
       }
@@ -37,8 +37,8 @@
           "raw": "{\n  \"token\": \"{{activationToken}}\",\n  \"newPassword\": \"SecurePassword123!\"\n}"
         },
         "url": {
-          "raw": "{{baseUrl}}/api/v1/users/activate",
-          "host": ["{{baseUrl}}"],
+          "raw": "{{BASE_URL}}/api/v1/users/activate",
+          "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "users", "activate"]
         }
       }
@@ -52,8 +52,8 @@
           { "key": "Authorization", "value": "Bearer {{accessToken}}" }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/users/:userId/resend-activation",
-          "host": ["{{baseUrl}}"],
+          "raw": "{{BASE_URL}}/api/v1/users/:userId/resend-activation",
+          "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "users", ":userId", "resend-activation"],
           "variable": [
             { "key": "userId", "value": "USER_ID_HERE" }
@@ -69,8 +69,8 @@
           { "key": "Authorization", "value": "Bearer {{accessToken}}" }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/users?page=1&limit=10&search=&isActive=true",
-          "host": ["{{baseUrl}}"],
+          "raw": "{{BASE_URL}}/api/v1/users?page=1&limit=10&search=&isActive=true",
+          "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "users"],
           "query": [
             { "key": "page", "value": "1" },
@@ -89,8 +89,8 @@
           { "key": "Authorization", "value": "Bearer {{accessToken}}" }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/users/:userId",
-          "host": ["{{baseUrl}}"],
+          "raw": "{{BASE_URL}}/api/v1/users/:userId",
+          "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "users", ":userId"],
           "variable": [
             { "key": "userId", "value": "USER_ID_HERE" }
@@ -111,8 +111,8 @@
           "raw": "{\n  \"firstName\": \"Nuevo Nombre\",\n  \"lastName\": \"Nuevo Apellido\",\n  \"roleIds\": []\n}"
         },
         "url": {
-          "raw": "{{baseUrl}}/api/v1/users/:userId",
-          "host": ["{{baseUrl}}"],
+          "raw": "{{BASE_URL}}/api/v1/users/:userId",
+          "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "users", ":userId"],
           "variable": [
             { "key": "userId", "value": "USER_ID_HERE" }
@@ -128,8 +128,8 @@
           { "key": "Authorization", "value": "Bearer {{accessToken}}" }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/v1/users/:userId",
-          "host": ["{{baseUrl}}"],
+          "raw": "{{BASE_URL}}/api/v1/users/:userId",
+          "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "users", ":userId"],
           "variable": [
             { "key": "userId", "value": "USER_ID_HERE" }
@@ -150,8 +150,8 @@
           "raw": "{\n  \"userIds\": [\"USER_ID_HERE\"],\n  \"grantPermissions\": [\"users.create\"],\n  \"grantModules\": [\"reports\"],\n  \"denyPermissions\": [\"users.delete\"],\n  \"denyModules\": [\"audit\"],\n  \"resetPermissions\": [\"users.update\"],\n  \"resetModules\": [\"roles\"]\n}"
         },
         "url": {
-          "raw": "{{baseUrl}}/api/v1/users/permissions",
-          "host": ["{{baseUrl}}"],
+          "raw": "{{BASE_URL}}/api/v1/users/permissions",
+          "host": ["{{BASE_URL}}"],
           "path": ["api", "v1", "users", "permissions"]
         }
       }
