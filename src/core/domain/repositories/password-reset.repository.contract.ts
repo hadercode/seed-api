@@ -6,4 +6,6 @@ export interface IPasswordResetRepository {
   findByTokenHash(tokenHash: string): Promise<PasswordReset | null>;
   save(reset: PasswordReset): Promise<void>;
   update(reset: PasswordReset): Promise<void>;
+  invalidatePreviousForUser(userId: string): Promise<void>;
 }
+

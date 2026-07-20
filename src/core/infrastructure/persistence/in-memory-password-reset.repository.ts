@@ -22,4 +22,13 @@ export class InMemoryPasswordResetRepository implements IPasswordResetRepository
   async update(reset: PasswordReset): Promise<void> {
     this.resets.set(reset.id, reset);
   }
+
+  async invalidatePreviousForUser(userId: string): Promise<void> {
+    for (const reset of this.resets.values()) {
+      if (reset.userId === userId && !reset.isUsed) {
+        reset.markAsUsed();
+        this.resets.set(reset.id, reset);
+      }
+    }
+  }
 }

@@ -1,5 +1,6 @@
 import { Module, Global } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
 // Domain Contracts
 import { USER_REPOSITORY } from './domain/repositories/user.repository.contract';
@@ -7,18 +8,33 @@ import { RBAC_REPOSITORY } from './domain/repositories/rbac.repository.contract'
 import { AUDIT_LOG_REPOSITORY } from './domain/repositories/audit-log.repository.contract';
 import { PASSWORD_RESET_REPOSITORY } from './domain/repositories/password-reset.repository.contract';
 
-// Persistence Adaptors
-import { InMemoryUserRepository } from './infrastructure/persistence/in-memory-user.repository';
-import { InMemoryRbacRepository } from './infrastructure/persistence/in-memory-rbac.repository';
-import { InMemoryAuditLogRepository } from './infrastructure/persistence/in-memory-audit-log.repository';
-import { InMemoryPasswordResetRepository } from './infrastructure/persistence/in-memory-password-reset.repository';
+// TypeORM Entities
+import { UserOrmEntity } from './infrastructure/persistence/entities/user.orm-entity';
+import { RoleOrmEntity } from './infrastructure/persistence/entities/role.orm-entity';
+import { PermissionOrmEntity } from './infrastructure/persistence/entities/permission.orm-entity';
+import { PasswordResetOrmEntity } from './infrastructure/persistence/entities/password-reset.orm-entity';
 
-// Use Cases
+// TypeORM Adaptors
+import { TypeOrmUserRepository } from './infrastructure/persistence/typeorm-user.repository';
+import { TypeOrmRbacRepository } from './infrastructure/persistence/typeorm-rbac.repository';
+import { TypeOrmPasswordResetRepository } from './infrastructure/persistence/typeorm-password-reset.repository';
+import { InMemoryAuditLogRepository } from './infrastructure/persistence/in-memory-audit-log.repository';
+
+// Use Cases - Auth & RBAC & Audit
 import { LoginUseCase } from './application/auth/login.use-case';
 import { RequestPasswordResetUseCase } from './application/auth/request-password-reset.use-case';
 import { ResetPasswordUseCase } from './application/auth/reset-password.use-case';
 import { CheckPermissionUseCase } from './application/rbac/check-permission.use-case';
 import { RecordAuditLogUseCase } from './application/audit/record-audit-log.use-case';
+
+// Use Cases - User Management
+import { CreateUserUseCase } from './application/users/create-user.use-case';
+import { ActivateUserUseCase } from './application/users/activate-user.use-case';
+import { ResendActivationUseCase } from './application/users/resend-activation.use-case';
+import { GetUsersUseCase } from './application/users/get-users.use-case';
+import { GetUserByIdUseCase } from './application/users/get-user-by-id.use-case';
+import { UpdateUserUseCase } from './application/users/update-user.use-case';
+import { DeleteUserUseCase } from './application/users/delete-user.use-case';
 
 // Infrastructure Services & Guards
 import { JwtAsymmetricService } from './infrastructure/auth/jwt/jwt-asymmetric.service';
@@ -28,25 +44,37 @@ import { AuditInterceptor } from './infrastructure/audit/interceptors/audit.inte
 import { JSendResponseInterceptor } from './infrastructure/http/interceptors/jsend-response.interceptor';
 import { GlobalExceptionFilter } from './infrastructure/http/filters/global-exception.filter';
 
-// Presentation
+// Presentation Controllers
 import { AuthController } from './presentation/controllers/auth.controller';
+import { UsersController } from './presentation/controllers/users.controller';
 
 @Global()
 @Module({
-  imports: [ConfigModule],
-  controllers: [AuthController],
+  imports: [
+    ConfigModule,
+    TypeOrmModule.forFeature([
+      UserOrmEntity,
+      RoleOrmEntity,
+      PermissionOrmEntity,
+      PasswordResetOrmEntity,
+    ]),
+  ],
+  controllers: [
+    AuthController,
+    UsersController,
+  ],
   providers: [
     // Repositories
-    { provide: USER_REPOSITORY, useClass: InMemoryUserRepository },
-    { provide: RBAC_REPOSITORY, useClass: InMemoryRbacRepository },
+    { provide: USER_REPOSITORY, useClass: TypeOrmUserRepository },
+    { provide: RBAC_REPOSITORY, useClass: TypeOrmRbacRepository },
     { provide: AUDIT_LOG_REPOSITORY, useClass: InMemoryAuditLogRepository },
-    { provide: PASSWORD_RESET_REPOSITORY, useClass: InMemoryPasswordResetRepository },
+    { provide: PASSWORD_RESET_REPOSITORY, useClass: TypeOrmPasswordResetRepository },
 
     // Infrastructure Services
     JwtAsymmetricService,
     JwtAuthGuard,
 
-    // Use Cases Factory Providers
+    // Use Cases Factory Providers - Auth & RBAC
     {
       provide: LoginUseCase,
       useFactory: (repo) => new LoginUseCase(repo),
@@ -71,6 +99,44 @@ import { AuthController } from './presentation/controllers/auth.controller';
       provide: RecordAuditLogUseCase,
       useFactory: (auditRepo) => new RecordAuditLogUseCase(auditRepo),
       inject: [AUDIT_LOG_REPOSITORY],
+    },
+
+    // Use Cases Factory Providers - Users
+    {
+      provide: CreateUserUseCase,
+      useFactory: (userRepo, rbacRepo, resetRepo) =>
+        new CreateUserUseCase(userRepo, rbacRepo, resetRepo),
+      inject: [USER_REPOSITORY, RBAC_REPOSITORY, PASSWORD_RESET_REPOSITORY],
+    },
+    {
+      provide: ActivateUserUseCase,
+      useFactory: (userRepo, resetRepo) => new ActivateUserUseCase(userRepo, resetRepo),
+      inject: [USER_REPOSITORY, PASSWORD_RESET_REPOSITORY],
+    },
+    {
+      provide: ResendActivationUseCase,
+      useFactory: (userRepo, resetRepo) => new ResendActivationUseCase(userRepo, resetRepo),
+      inject: [USER_REPOSITORY, PASSWORD_RESET_REPOSITORY],
+    },
+    {
+      provide: GetUsersUseCase,
+      useFactory: (userRepo) => new GetUsersUseCase(userRepo),
+      inject: [USER_REPOSITORY],
+    },
+    {
+      provide: GetUserByIdUseCase,
+      useFactory: (userRepo) => new GetUserByIdUseCase(userRepo),
+      inject: [USER_REPOSITORY],
+    },
+    {
+      provide: UpdateUserUseCase,
+      useFactory: (userRepo, rbacRepo) => new UpdateUserUseCase(userRepo, rbacRepo),
+      inject: [USER_REPOSITORY, RBAC_REPOSITORY],
+    },
+    {
+      provide: DeleteUserUseCase,
+      useFactory: (userRepo) => new DeleteUserUseCase(userRepo),
+      inject: [USER_REPOSITORY],
     },
 
     // Guards & Interceptors
