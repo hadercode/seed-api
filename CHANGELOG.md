@@ -6,6 +6,22 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ---
 
+## [0.2.0] - 2026-07-20
+
+### 🚀 Added
+- **Módulo de Gestión de Usuarios (`src/core/users`) y Persistencia TypeORM**:
+  - Entidades Orm de TypeORM (`UserOrmEntity`, `RoleOrmEntity`, `PermissionOrmEntity`, `PasswordResetOrmEntity`) mapeadas a base de datos PostgreSQL.
+  - Repositorios de infraestructura con TypeORM (`TypeOrmUserRepository`, `TypeOrmRbacRepository`, `TypeOrmPasswordResetRepository`).
+  - **Flujo de Invitación y Activación de Cuenta (48 hrs)**: Generación de token temporal de activación al crear usuario inactivo (`CreateUserUseCase`), reenvío/regeneración de enlace (`ResendActivationUseCase`) y activación con definición de contraseña (`ActivateUserUseCase`).
+  - **Asignación de Múltiples Roles**: Soporte para relacionar uno o varios roles por usuario (`user_roles`).
+  - **CRUD Completo de Usuarios**: Consulta paginada con filtros y búsqueda (`GetUsersUseCase`), obtención de detalle (`GetUserByIdUseCase`), actualización de perfil/roles (`UpdateUserUseCase`) y soft-delete (`DeleteUserUseCase`).
+  - **Controlador REST API**: `UsersController` con endpoints seguros mediante `@RequirePermissions()` y Swagger documentation.
+- **Documentación Técnica de Usuarios**:
+  - Contrato de API en [users.contract.md](file:///c:/Projects/NODE/seed-api/docs/users/users.contract.md).
+  - Colección de Postman en [users.postman_collection.json](file:///c:/Projects/NODE/seed-api/docs/users/users.postman_collection.json).
+
+---
+
 ## [0.1.0] - 2026-07-20
 
 ### 🚀 Added
