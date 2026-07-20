@@ -3,6 +3,8 @@
 node_modules
 dist
 logs
+website/.docusaurus
+website/build
 
 .env
 .env.production
