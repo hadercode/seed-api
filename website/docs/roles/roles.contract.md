@@ -186,6 +186,32 @@ Este documento define la especificación formal de los endpoints expuestos para 
 
 ---
 
+### 7. Asignar Permisos a Roles (Individual o Masivo)
+- **Método**: `PUT`
+- **Ruta**: `/api/v1/roles/permissions`
+- **Permiso Requerido**: `roles.update`
+- **Request Body**:
+```json
+{
+  "roleIds": ["c7a8b9d0-1234-4567-89ab-cdef01234567"],
+  "permissions": ["users.create", "users.update"],
+  "modules": ["roles"]
+}
+```
+- *Nota:* Reemplaza completamente los permisos actuales del rol por la unión de los códigos especificados en `permissions` y todos los pertenecientes a los módulos en `modules`.
+
+#### Response Exitoso (200 OK)
+```json
+{
+  "status": "success",
+  "data": {
+    "message": "Permisos asignados exitosamente a 1 rol(es)."
+  }
+}
+```
+
+---
+
 ## 🛑 Respuestas de Error Comunes
 
 | Código HTTP | Estatus JSend | Mensaje de Ejemplo |

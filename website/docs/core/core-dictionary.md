@@ -80,7 +80,25 @@ Relación N:M entre roles y permisos.
 
 ---
 
-## 6. Tabla `password_resets` (Tokens de Recuperación)
+## 6. Tabla Intermedia `user_permissions` (Sobrescrituras de Permisos de Usuario)
+Sobrescrituras directas por usuario (Modelo B: Grant/Deny). Permite otorgar (`is_granted = true`) o revocar (`is_granted = false`) permisos específicos a un usuario sin modificar ni duplicar sus roles.
+
+| Columna | Tipo de Dato | Modificadores | Descripción |
+| :--- | :--- | :--- | :--- |
+| `user_id` | `UUID` | `FK -> users(id) ON DELETE CASCADE` | ID del usuario. |
+| `permission_id` | `UUID` | `FK -> permissions(id) ON DELETE CASCADE` | ID del permiso a sobrescribir. |
+| `is_granted` | `BOOLEAN` | `NOT NULL, DEFAULT true` | `true` = Conceder (GRANT), `false` = Revocar (DENY). |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL, DEFAULT CURRENT_TIMESTAMP` | Fecha de asignación. |
+| `created_by_id` | `UUID` | `NULLABLE, FK -> users(id)` | Usuario asignador. |
+
+**Clave Primaria Compuesta:** `(user_id, permission_id)`
+
+**Índices:**
+- `idx_user_permissions_user_id`: B-Tree en `user_id`.
+
+---
+
+## 7. Tabla `password_resets` (Tokens de Recuperación)
 Gestión de solicitudes de recuperación de contraseña.
 
 | Columna | Tipo de Dato | Modificadores | Descripción |
@@ -94,7 +112,7 @@ Gestión de solicitudes de recuperación de contraseña.
 
 ---
 
-## 7. Tabla `audit_logs` (Histórico de Auditoría)
+## 8. Tabla `audit_logs` (Histórico de Auditoría)
 Almacena el registro inmutable de mutaciones y operaciones en el sistema.
 
 | Columna | Tipo de Dato | Modificadores | Descripción |

@@ -189,3 +189,32 @@ Obtiene una lista paginada de usuarios con filtros opcionales.
   }
 }
 ```
+
+---
+
+### 8. Sobrescribir Permisos de Usuarios (Individual o Masivo)
+- **Método**: `PUT`
+- **Ruta**: `/api/v1/users/permissions`
+- **Permiso Requerido**: `users.update`
+- **Request Body**:
+```json
+{
+  "userIds": ["a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d"],
+  "grantPermissions": ["users.create"],
+  "grantModules": ["reports"],
+  "denyPermissions": ["users.delete"],
+  "denyModules": ["audit"],
+  "resetPermissions": ["users.update"],
+  "resetModules": ["roles"]
+}
+```
+
+#### Response Exitoso (200 OK)
+```json
+{
+  "status": "success",
+  "data": {
+    "message": "Sobrescrituras de permisos aplicadas exitosamente a 1 usuario(s)."
+  }
+}
+```

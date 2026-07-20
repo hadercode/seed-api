@@ -136,6 +136,25 @@
           ]
         }
       }
+    },
+    {
+      "name": "8. Sobrescribir Permisos de Usuarios",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userIds\": [\"USER_ID_HERE\"],\n  \"grantPermissions\": [\"users.create\"],\n  \"grantModules\": [\"reports\"],\n  \"denyPermissions\": [\"users.delete\"],\n  \"denyModules\": [\"audit\"],\n  \"resetPermissions\": [\"users.update\"],\n  \"resetModules\": [\"roles\"]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/users/permissions",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "users", "permissions"]
+        }
+      }
     }
   ]
 }

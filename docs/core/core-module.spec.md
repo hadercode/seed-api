@@ -5,7 +5,7 @@ Establecer el módulo `core` del sistema bajo los principios de **Domain-Driven 
 
 1. **Autenticación Asimétrica (JWT RS256)** con Clave Pública (`public.pem` / `JWT_PUBLIC_KEY`) y Clave Privada (`private.pem` / `JWT_PRIVATE_KEY`).
 2. **Recuperación de Contraseñas** (Generación de tokens firmados/encriptados con expiración y flujo seguro de restablecimiento).
-3. **RBAC (Role-Based Access Control)** con `PermissionsGuard` y el decorador `@RequirePermissions()`.
+3. **RBAC Híbrido (Role-Based Access Control con Sobrescritura Directa de Permisos por Usuario - Modelo B)** mediante `PermissionsGuard` y el decorador `@RequirePermissions()`. Permite concesión (`is_granted = true`) o revocación (`is_granted = false`) explícita a usuarios individuales.
 4. **Auditoría Avanzada de Transacciones (`AuditInterceptor`)**:
    - **`CREATE`**: Guarda el payload sanitizado recibido.
    - **`UPDATE`**: Registra el estado **anterior (previous_state)** y el estado **nuevo (new_state)** para trazar el cambio campo por campo.
@@ -22,6 +22,8 @@ erDiagram
     ROLES ||--o{ USER_ROLES : assigned_to
     ROLES ||--o{ ROLE_PERMISSIONS : has
     PERMISSIONS ||--o{ ROLE_PERMISSIONS : assigned_to
+    USERS ||--o{ USER_PERMISSIONS : overrides
+    PERMISSIONS ||--o{ USER_PERMISSIONS : overridden_for
     USERS ||--o{ PASSWORD_RESETS : requests
     USERS ||--o{ AUDIT_LOGS : performs
 
@@ -62,6 +64,13 @@ erDiagram
     ROLE_PERMISSIONS {
         uuid role_id FK
         uuid permission_id FK
+    }
+
+    USER_PERMISSIONS {
+        uuid user_id FK
+        uuid permission_id FK
+        boolean is_granted "true = GRANT, false = DENY"
+        timestamp created_at
     }
 
     PASSWORD_RESETS {
