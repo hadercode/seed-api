@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { IRbacRepository } from '../../domain/repositories/rbac.repository.contract';
+import {
+  IRbacRepository,
+  PermissionDto,
+} from '../../domain/repositories/rbac.repository.contract';
 import { Role } from '../../domain/entities/role.entity';
 
 @Injectable()
@@ -12,7 +15,10 @@ export class InMemoryRbacRepository implements IRbacRepository {
     return permissions ? Array.from(permissions) : [];
   }
 
-  async userHasPermissions(userId: string, requiredPermissions: string[]): Promise<boolean> {
+  async userHasPermissions(
+    userId: string,
+    requiredPermissions: string[],
+  ): Promise<boolean> {
     const userPerms = this.userPermissions.get(userId);
     if (!userPerms) return false;
     return requiredPermissions.every((perm) => userPerms.has(perm));
@@ -34,6 +40,25 @@ export class InMemoryRbacRepository implements IRbacRepository {
   async findAllRoles(): Promise<Role[]> {
     return Array.from(this.roles.values());
   }
+
+  async getAllPermissions(): Promise<PermissionDto[]> {
+    return [];
+  }
+
+  async getPermissionsByModules(modules: string[]): Promise<PermissionDto[]> {
+    return [];
+  }
+
+  async syncRolePermissions(
+    roleIds: string[],
+    permissionCodes: string[],
+  ): Promise<void> {}
+  async applyUserOverrides(
+    userIds: string[],
+    grants: string[],
+    denies: string[],
+    resets: string[],
+  ): Promise<void> {}
 
   setPermissions(userId: string, permissions: string[]): void {
     this.userPermissions.set(userId, new Set(permissions));
