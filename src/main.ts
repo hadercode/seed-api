@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -13,6 +14,27 @@ async function bootstrap() {
       transform: true, // Convierte tipos automáticamente según la definición del DTO
     }),
   );
+
+  // Configuración de Swagger / OpenAPI
+  const config = new DocumentBuilder()
+    .setTitle('Seed API')
+    .setDescription('Documentación interactiva de REST API (Clean Architecture & DDD)')
+    .setVersion('0.1.0')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        name: 'JWT Auth',
+        description: 'Ingresa tu JWT Access Token',
+        in: 'header',
+      },
+      'bearer-jwt',
+    )
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document);
 
   await app.listen(process.env.PORT ?? 3000);
 }

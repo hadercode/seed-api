@@ -1,4 +1,5 @@
 import { Controller, Post, Body, Get, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Public } from '../../infrastructure/auth/decorators/public.decorator';
 import { CurrentUser } from '../../infrastructure/auth/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../infrastructure/auth/guards/jwt-auth.guard';
@@ -12,6 +13,7 @@ import { RequestPasswordResetDto } from '../dtos/request-password-reset.dto';
 import { ResetPasswordDto } from '../dtos/reset-password.dto';
 import { Responses } from '../../infrastructure/http/helpers/responses.helper';
 
+@ApiTags('Auth')
 @Controller('api/v1/auth')
 export class AuthController {
   constructor(
@@ -23,6 +25,9 @@ export class AuthController {
 
   @Public()
   @Post('login')
+  @ApiOperation({ summary: 'Iniciar sesión y obtener tokens JWT RS256' })
+  @ApiResponse({ status: 200, description: 'Inicio de sesión exitoso con par de tokens.' })
+  @ApiResponse({ status: 401, description: 'Credenciales inválidas o cuenta inactiva.' })
   async login(@Body() dto: LoginDto) {
     const result = await this.loginUseCase.execute({
       email: dto.email,
@@ -59,6 +64,8 @@ export class AuthController {
 
   @Public()
   @Post('forgot-password')
+  @ApiOperation({ summary: 'Solicitar enlace de recuperación de contraseña' })
+  @ApiResponse({ status: 200, description: 'Enlace enviado si el correo existe.' })
   async forgotPassword(@Body() dto: RequestPasswordResetDto) {
     const result = await this.requestPasswordResetUseCase.execute({
       email: dto.email,
@@ -72,6 +79,9 @@ export class AuthController {
 
   @Public()
   @Post('reset-password')
+  @ApiOperation({ summary: 'Restablecer la contraseña con token único' })
+  @ApiResponse({ status: 200, description: 'Contraseña actualizada exitosamente.' })
+  @ApiResponse({ status: 400, description: 'Token inválido o expirado.' })
   async resetPassword(@Body() dto: ResetPasswordDto) {
     await this.resetPasswordUseCase.execute({
       tokenRaw: dto.token,
@@ -81,8 +91,12 @@ export class AuthController {
     return Responses.ok(null, 'Contraseña actualizada exitosamente');
   }
 
+  @ApiBearerAuth('bearer-jwt')
   @UseGuards(JwtAuthGuard)
   @Get('me')
+  @ApiOperation({ summary: 'Obtener datos del usuario en sesión activa' })
+  @ApiResponse({ status: 200, description: 'Perfil obtenido exitosamente.' })
+  @ApiResponse({ status: 401, description: 'Token no enviado, alterado o caducado.' })
   async me(@CurrentUser() user: JwtPayload) {
     return Responses.ok(user, 'Perfil obtenido exitosamente');
   }
