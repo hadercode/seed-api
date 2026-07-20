@@ -6,6 +6,27 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ---
 
+## [0.4.0] - 2026-07-20
+
+### 🚀 Added
+- **Módulo de Permisos y Overrides Granulares (`src/core/application/permissions`, `src/core/users`)**:
+  - `GetGroupedPermissionsUseCase` y controlador `PermissionsController` para consulta de catálogo de permisos por módulo.
+  - `AssignRolePermissionsUseCase` para asignación/sincronización en lote de permisos a roles.
+  - `OverrideUserPermissionsUseCase` para concesión (grant), denegación (deny) y restablecimiento (reset) de permisos individuales a usuarios.
+- **Seguridad y Control de Acceso por IP (`src/core/infrastructure/security`)**:
+  - `IpSecurityService` con soporte para Blacklist / Whitelist dinámicas en base de datos e in-memory cache.
+  - Guard `IpFilterGuard` para denegación de solicitudes de IPs no autorizadas o bloqueadas.
+  - Throttling y protección contra ataques por fuerza bruta/abuso.
+- **Auditoría Global (`src/core/infrastructure/audit`)**:
+  - `AuditInterceptor` y `RecordAuditLogUseCase` para registro desacoplado de auditoría del sistema.
+
+### 🛠️ Fixed
+- Corrección de tipado estricto en mocks Jest para `IAuditLogRepository`, `IPasswordResetRepository` y `IRbacRepository`.
+- Eliminación de propiedades obsoletas (`isDeleted`) en instanciación de entidades `User` dentro de las suites de prueba.
+
+### 📚 Documentation
+- Sincronización de contratos de API REST (`permissions.contract.md`), esquemas SQL, diccionarios de datos y reportes de QA hacia el portal Docusaurus (`website/docs/`).
+
 ## [0.3.0] - 2026-07-20
 
 ### 🚀 Added
