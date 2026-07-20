@@ -23,12 +23,19 @@ export class LoginUseCase {
   async execute(command: LoginCommand): Promise<LoginResult> {
     const user = await this.userRepository.findByEmail(command.email);
     if (!user || !user.isActive || user.isDeleted) {
-      throw new UnauthorizedDomainException(MessageHelper.get('auth', 'login_failed', command.lang));
+      throw new UnauthorizedDomainException(
+        MessageHelper.get('auth', 'login_failed', command.lang),
+      );
     }
 
-    const isValidPassword = await bcrypt.compare(command.passwordRaw, user.passwordHash);
+    const isValidPassword = await bcrypt.compare(
+      command.passwordRaw,
+      user.passwordHash,
+    );
     if (!isValidPassword) {
-      throw new UnauthorizedDomainException(MessageHelper.get('auth', 'login_failed', command.lang));
+      throw new UnauthorizedDomainException(
+        MessageHelper.get('auth', 'login_failed', command.lang),
+      );
     }
 
     return {

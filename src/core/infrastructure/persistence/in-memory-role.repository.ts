@@ -29,11 +29,15 @@ export class InMemoryRoleRepository implements IRoleRepository {
 
   async findByCode(code: string): Promise<Role | null> {
     const uppercaseCode = code.toUpperCase();
-    const role = this.roles.find((r) => r.code === uppercaseCode && !r.isDeleted);
+    const role = this.roles.find(
+      (r) => r.code === uppercaseCode && !r.isDeleted,
+    );
     return role || null;
   }
 
-  async findAll(options: FindRolesQueryOptions = {}): Promise<FindRolesQueryResult> {
+  async findAll(
+    options: FindRolesQueryOptions = {},
+  ): Promise<FindRolesQueryResult> {
     let filtered = this.roles.filter((r) => !r.isDeleted);
 
     if (options.isActive !== undefined) {
@@ -70,7 +74,9 @@ export class InMemoryRoleRepository implements IRoleRepository {
     return userIds.length;
   }
 
-  async getUserCountsForRoleIds(roleIds: string[]): Promise<Record<string, number>> {
+  async getUserCountsForRoleIds(
+    roleIds: string[],
+  ): Promise<Record<string, number>> {
     const counts: Record<string, number> = {};
     for (const id of roleIds) {
       counts[id] = (this.userRoleAssignments.get(id) || []).length;

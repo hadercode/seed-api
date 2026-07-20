@@ -7,7 +7,10 @@ export class ActivateUserDto {
   @IsNotEmpty({ message: 'El token de activación es requerido' })
   token: string;
 
-  @ApiProperty({ example: 'NewSecurePassword123!', description: 'Nueva contraseña elegida por el usuario' })
+  @ApiProperty({
+    example: 'NewSecurePassword123!',
+    description: 'Nueva contraseña elegida por el usuario',
+  })
   @IsString()
   @IsNotEmpty({ message: 'La nueva contraseña es requerida' })
   @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })

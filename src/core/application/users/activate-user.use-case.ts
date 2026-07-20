@@ -16,7 +16,10 @@ export class ActivateUserUseCase {
   ) {}
 
   async execute(input: ActivateUserDtoInput): Promise<{ message: string }> {
-    const tokenHash = crypto.createHash('sha256').update(input.token).digest('hex');
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(input.token)
+      .digest('hex');
 
     const resetToken = await this.resetRepo.findByTokenHash(tokenHash);
     if (!resetToken || resetToken.isUsed || resetToken.isExpired) {
@@ -27,7 +30,9 @@ export class ActivateUserUseCase {
 
     const user = await this.userRepo.findById(resetToken.userId);
     if (!user) {
-      throw new BadRequestException('El usuario asociado al enlace no fue encontrado.');
+      throw new BadRequestException(
+        'El usuario asociado al enlace no fue encontrado.',
+      );
     }
 
     const newPasswordHash = await bcrypt.hash(input.newPassword, 10);

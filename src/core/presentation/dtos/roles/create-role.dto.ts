@@ -1,16 +1,26 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsOptional, Matches, MaxLength } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  IsOptional,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 
 export class CreateRoleDto {
   @ApiProperty({
     example: 'STORE_MANAGER',
-    description: 'Código único identificador del rol en mayúsculas sin espacios',
+    description:
+      'Código único identificador del rol en mayúsculas sin espacios',
   })
   @IsString()
   @IsNotEmpty({ message: 'El código del rol es requerido' })
-  @MaxLength(50, { message: 'El código del rol no debe exceder los 50 caracteres' })
+  @MaxLength(50, {
+    message: 'El código del rol no debe exceder los 50 caracteres',
+  })
   @Matches(/^[A-Z0-9_]+$/, {
-    message: 'El código debe contener únicamente letras mayúsculas, números y guiones bajos',
+    message:
+      'El código debe contener únicamente letras mayúsculas, números y guiones bajos',
   })
   code: string;
 
@@ -20,7 +30,9 @@ export class CreateRoleDto {
   })
   @IsString()
   @IsNotEmpty({ message: 'El nombre del rol es requerido' })
-  @MaxLength(100, { message: 'El nombre del rol no debe exceder los 100 caracteres' })
+  @MaxLength(100, {
+    message: 'El nombre del rol no debe exceder los 100 caracteres',
+  })
   name: string;
 
   @ApiPropertyOptional({

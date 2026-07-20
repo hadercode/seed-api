@@ -38,12 +38,15 @@ export class TypeOrmUserRepository implements IUserRepository {
     return this.toDomain(entity);
   }
 
-  async findAll(options: FindUsersOptions = {}): Promise<PaginatedResult<User>> {
+  async findAll(
+    options: FindUsersOptions = {},
+  ): Promise<PaginatedResult<User>> {
     const page = options.page && options.page > 0 ? options.page : 1;
     const limit = options.limit && options.limit > 0 ? options.limit : 10;
     const skip = (page - 1) * limit;
 
-    const query = this.userRepo.createQueryBuilder('user')
+    const query = this.userRepo
+      .createQueryBuilder('user')
       .leftJoinAndSelect('user.roles', 'role')
       .where('user.deleted_at IS NULL');
 
@@ -56,7 +59,9 @@ export class TypeOrmUserRepository implements IUserRepository {
     }
 
     if (options.isActive !== undefined) {
-      query.andWhere('user.is_active = :isActive', { isActive: options.isActive });
+      query.andWhere('user.is_active = :isActive', {
+        isActive: options.isActive,
+      });
     }
 
     if (options.roleId) {

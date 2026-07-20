@@ -24,11 +24,16 @@ export class ResendActivationUseCase {
     }
 
     if (user.isActive) {
-      throw new BadRequestException('La cuenta del usuario ya se encuentra activa.');
+      throw new BadRequestException(
+        'La cuenta del usuario ya se encuentra activa.',
+      );
     }
 
     const rawToken = crypto.randomBytes(32).toString('hex');
-    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(rawToken)
+      .digest('hex');
     const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000); // 48 hours
 
     await this.resetRepo.invalidatePreviousForUser(user.id);

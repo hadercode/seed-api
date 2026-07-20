@@ -1,6 +1,9 @@
 export type SupportedLanguage = 'es' | 'en';
 
-const dictionary: Record<string, Record<string, Record<SupportedLanguage, string>>> = {
+const dictionary: Record<
+  string,
+  Record<string, Record<SupportedLanguage, string>>
+> = {
   auth: {
     login_success: {
       es: 'Inicio de sesión exitoso',
@@ -63,7 +66,11 @@ const dictionary: Record<string, Record<string, Record<SupportedLanguage, string
 
 export class MessageHelper {
   private static getDefaultLanguage(): SupportedLanguage {
-    const envLang = (process.env.LANGUAGE || process.env.DEFAULT_LANGUAGE || 'es').toLowerCase();
+    const envLang = (
+      process.env.LANGUAGE ||
+      process.env.DEFAULT_LANGUAGE ||
+      'es'
+    ).toLowerCase();
     return envLang.startsWith('en') ? 'en' : 'es';
   }
 

@@ -37,11 +37,14 @@ export class RbacGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest();
-    const lang = (request.headers['x-lang'] || request.headers['accept-language']) as string;
+    const lang = (request.headers['x-lang'] ||
+      request.headers['accept-language']) as string;
     const userPayload = request.user;
 
     if (!userPayload) {
-      throw new ForbiddenException(MessageHelper.get('rbac', 'invalid_session', lang));
+      throw new ForbiddenException(
+        MessageHelper.get('rbac', 'invalid_session', lang),
+      );
     }
 
     const userId = userPayload.sub;
@@ -54,7 +57,9 @@ export class RbacGuard implements CanActivate {
     );
 
     if (!hasPermission) {
-      throw new ForbiddenException(MessageHelper.get('rbac', 'forbidden', lang));
+      throw new ForbiddenException(
+        MessageHelper.get('rbac', 'forbidden', lang),
+      );
     }
 
     return true;

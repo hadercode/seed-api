@@ -3,7 +3,11 @@ import { IRbacRepository } from '../../domain/repositories/rbac.repository.contr
 export class CheckPermissionUseCase {
   constructor(private readonly rbacRepository: IRbacRepository) {}
 
-  async execute(userId: string, isSuperAdmin: boolean, requiredPermissions: string[]): Promise<boolean> {
+  async execute(
+    userId: string,
+    isSuperAdmin: boolean,
+    requiredPermissions: string[],
+  ): Promise<boolean> {
     if (isSuperAdmin) {
       return true;
     }

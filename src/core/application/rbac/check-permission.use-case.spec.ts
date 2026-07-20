@@ -11,7 +11,10 @@ describe('CheckPermissionUseCase', () => {
   });
 
   it('debe otorgar acceso inmediato si el usuario es SuperAdmin', async () => {
-    const hasPerm = await useCase.execute('u1', true, ['users.create', 'users.delete']);
+    const hasPerm = await useCase.execute('u1', true, [
+      'users.create',
+      'users.delete',
+    ]);
     expect(hasPerm).toBe(true);
   });
 

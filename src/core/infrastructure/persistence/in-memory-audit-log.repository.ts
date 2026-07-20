@@ -15,7 +15,10 @@ export class InMemoryAuditLogRepository implements IAuditLogRepository {
     }
   }
 
-  async getEntitySnapshot(entityName: string, entityId: string): Promise<Record<string, any> | null> {
+  async getEntitySnapshot(
+    entityName: string,
+    entityId: string,
+  ): Promise<Record<string, any> | null> {
     const key = `${entityName}:${entityId}`;
     return this.snapshots.get(key) || null;
   }

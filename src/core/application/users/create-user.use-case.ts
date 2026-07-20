@@ -32,14 +32,18 @@ export class CreateUserUseCase {
   async execute(input: CreateUserDtoInput): Promise<CreateUserResult> {
     const existingUser = await this.userRepo.findByEmail(input.email);
     if (existingUser) {
-      throw new BadRequestException('El correo electrónico ya se encuentra registrado.');
+      throw new BadRequestException(
+        'El correo electrónico ya se encuentra registrado.',
+      );
     }
 
     let roles: Role[] = [];
     if (input.roleIds && input.roleIds.length > 0) {
       roles = await this.rbacRepo.findRolesByIds(input.roleIds);
       if (roles.length !== input.roleIds.length) {
-        throw new BadRequestException('Uno o más roles especificados no existen.');
+        throw new BadRequestException(
+          'Uno o más roles especificados no existen.',
+        );
       }
     }
 
@@ -64,7 +68,10 @@ export class CreateUserUseCase {
 
     // Generate 48h activation token
     const rawToken = crypto.randomBytes(32).toString('hex');
-    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(rawToken)
+      .digest('hex');
     const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000); // 48 hours
 
     await this.resetRepo.invalidatePreviousForUser(user.id);

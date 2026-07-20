@@ -1,5 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsArray, IsUUID, IsOptional, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsArray,
+  IsUUID,
+  IsOptional,
+  IsBoolean,
+} from 'class-validator';
 
 export class UpdateUserDto {
   @ApiPropertyOptional({ example: 'Juan', description: 'Nombre del usuario' })
@@ -7,7 +13,10 @@ export class UpdateUserDto {
   @IsString()
   firstName?: string;
 
-  @ApiPropertyOptional({ example: 'Pérez', description: 'Apellido del usuario' })
+  @ApiPropertyOptional({
+    example: 'Pérez',
+    description: 'Apellido del usuario',
+  })
   @IsOptional()
   @IsString()
   lastName?: string;
@@ -19,10 +28,16 @@ export class UpdateUserDto {
   })
   @IsOptional()
   @IsArray()
-  @IsUUID('4', { each: true, message: 'Cada ID de rol debe ser un UUID v4 válido' })
+  @IsUUID('4', {
+    each: true,
+    message: 'Cada ID de rol debe ser un UUID v4 válido',
+  })
   roleIds?: string[];
 
-  @ApiPropertyOptional({ example: true, description: 'Estado activo del usuario' })
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Estado activo del usuario',
+  })
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;

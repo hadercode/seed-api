@@ -59,7 +59,8 @@ export class Role {
 
   updateDetails(name: string, description?: string | null): void {
     this._name = name;
-    this._description = description !== undefined ? description : this._description;
+    this._description =
+      description !== undefined ? description : this._description;
     this._updatedAt = new Date();
   }
 

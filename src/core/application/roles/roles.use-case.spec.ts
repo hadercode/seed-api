@@ -68,7 +68,10 @@ describe('Roles Use Cases', () => {
 
   describe('GetRoleByIdUseCase', () => {
     it('debe retornar un rol existente', async () => {
-      const created = await createRoleUseCase.execute({ code: 'ROLE1', name: 'Rol 1' });
+      const created = await createRoleUseCase.execute({
+        code: 'ROLE1',
+        name: 'Rol 1',
+      });
       const result = await getRoleByIdUseCase.execute(created.id);
       expect(result.role.id).toBe(created.id);
       expect(result.usersCount).toBe(0);
@@ -83,7 +86,10 @@ describe('Roles Use Cases', () => {
 
   describe('UpdateRoleUseCase', () => {
     it('debe actualizar nombre y descripción del rol', async () => {
-      const created = await createRoleUseCase.execute({ code: 'ROLE1', name: 'Original' });
+      const created = await createRoleUseCase.execute({
+        code: 'ROLE1',
+        name: 'Original',
+      });
       const updated = await updateRoleUseCase.execute({
         id: created.id,
         name: 'Modificado',
@@ -98,7 +104,10 @@ describe('Roles Use Cases', () => {
 
   describe('ToggleRoleStatusUseCase', () => {
     it('debe inactivar un rol activo', async () => {
-      const created = await createRoleUseCase.execute({ code: 'ROLE1', name: 'Original' });
+      const created = await createRoleUseCase.execute({
+        code: 'ROLE1',
+        name: 'Original',
+      });
       const toggled = await toggleRoleStatusUseCase.execute({
         id: created.id,
         isActive: false,
@@ -110,7 +119,10 @@ describe('Roles Use Cases', () => {
 
   describe('DeleteRoleUseCase', () => {
     it('debe eliminar un rol sin usuarios asignados', async () => {
-      const created = await createRoleUseCase.execute({ code: 'ROLE1', name: 'Original' });
+      const created = await createRoleUseCase.execute({
+        code: 'ROLE1',
+        name: 'Original',
+      });
       await deleteRoleUseCase.execute(created.id);
 
       await expect(getRoleByIdUseCase.execute(created.id)).rejects.toThrow(
@@ -119,7 +131,10 @@ describe('Roles Use Cases', () => {
     });
 
     it('debe lanzar ConflictException si el rol tiene usuarios asignados', async () => {
-      const created = await createRoleUseCase.execute({ code: 'ROLE1', name: 'Original' });
+      const created = await createRoleUseCase.execute({
+        code: 'ROLE1',
+        name: 'Original',
+      });
       roleRepo.userRoleAssignments.set(created.id, ['user-id-1']);
 
       await expect(deleteRoleUseCase.execute(created.id)).rejects.toThrow(

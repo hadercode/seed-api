@@ -28,18 +28,23 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<Request>();
-    const lang = (request.headers['x-lang'] || request.headers['accept-language']) as string;
+    const lang = (request.headers['x-lang'] ||
+      request.headers['accept-language']) as string;
     const token = this.extractTokenFromHeader(request);
 
     if (!token) {
-      throw new UnauthorizedException(MessageHelper.get('auth', 'token_not_found', lang));
+      throw new UnauthorizedException(
+        MessageHelper.get('auth', 'token_not_found', lang),
+      );
     }
 
     try {
       const payload = this.jwtService.verifyToken(token, lang);
       (request as any).user = payload;
     } catch (error) {
-      throw new UnauthorizedException(MessageHelper.get('auth', 'token_invalid', lang));
+      throw new UnauthorizedException(
+        MessageHelper.get('auth', 'token_invalid', lang),
+      );
     }
 
     return true;

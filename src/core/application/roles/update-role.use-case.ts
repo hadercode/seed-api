@@ -11,7 +11,9 @@ export interface UpdateRoleDtoInput {
 export class UpdateRoleUseCase {
   constructor(private readonly roleRepo: IRoleRepository) {}
 
-  async execute(input: UpdateRoleDtoInput): Promise<{ role: Role; usersCount: number }> {
+  async execute(
+    input: UpdateRoleDtoInput,
+  ): Promise<{ role: Role; usersCount: number }> {
     const role = await this.roleRepo.findById(input.id);
     if (!role) {
       throw new NotFoundException('El rol solicitado no fue encontrado.');

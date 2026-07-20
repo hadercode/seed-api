@@ -1,8 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsString, IsArray, IsUUID, IsOptional } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  IsArray,
+  IsUUID,
+  IsOptional,
+} from 'class-validator';
 
 export class CreateUserDto {
-  @ApiProperty({ example: 'juan.perez@empresa.com', description: 'Correo electrónico del usuario' })
+  @ApiProperty({
+    example: 'juan.perez@empresa.com',
+    description: 'Correo electrónico del usuario',
+  })
   @IsEmail({}, { message: 'El correo electrónico no es válido' })
   @IsNotEmpty({ message: 'El correo electrónico es requerido' })
   email: string;
@@ -24,6 +34,9 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsArray()
-  @IsUUID('4', { each: true, message: 'Cada ID de rol debe ser un UUID v4 válido' })
+  @IsUUID('4', {
+    each: true,
+    message: 'Cada ID de rol debe ser un UUID v4 válido',
+  })
   roleIds?: string[];
 }

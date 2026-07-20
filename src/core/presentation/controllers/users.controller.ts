@@ -11,7 +11,12 @@ import {
   HttpStatus,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { Public } from '../../infrastructure/auth/decorators/public.decorator';
 import { RequirePermissions } from '../../infrastructure/auth/decorators/require-permissions.decorator';
 import { CurrentUser } from '../../infrastructure/auth/decorators/current-user.decorator';
@@ -23,11 +28,13 @@ import { GetUsersUseCase } from '../../application/users/get-users.use-case';
 import { GetUserByIdUseCase } from '../../application/users/get-user-by-id.use-case';
 import { UpdateUserUseCase } from '../../application/users/update-user.use-case';
 import { DeleteUserUseCase } from '../../application/users/delete-user.use-case';
+import { OverrideUserPermissionsUseCase } from '../../application/users/override-user-permissions.use-case';
 
 import { CreateUserDto } from '../dtos/users/create-user.dto';
 import { UpdateUserDto } from '../dtos/users/update-user.dto';
 import { ActivateUserDto } from '../dtos/users/activate-user.dto';
 import { QueryUsersDto } from '../dtos/users/query-users.dto';
+import { OverrideUserPermissionsDto } from '../dtos/users/override-user-permissions.dto';
 
 @ApiTags('Usuarios')
 @Controller('api/v1/users')
@@ -40,13 +47,19 @@ export class UsersController {
     private readonly getUserByIdUseCase: GetUserByIdUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly deleteUserUseCase: DeleteUserUseCase,
+    private readonly overrideUserPermissionsUseCase: OverrideUserPermissionsUseCase,
   ) {}
 
   @Post()
   @ApiBearerAuth()
   @RequirePermissions('users.create')
-  @ApiOperation({ summary: 'Crear un nuevo usuario con enlace/token de activación de 48 hrs' })
-  @ApiResponse({ status: 201, description: 'Usuario creado exitosamente con token de activación' })
+  @ApiOperation({
+    summary: 'Crear un nuevo usuario con enlace/token de activación de 48 hrs',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Usuario creado exitosamente con token de activación',
+  })
   async createUser(
     @Body() dto: CreateUserDto,
     @CurrentUser('id') currentUserId: string,
@@ -72,7 +85,9 @@ export class UsersController {
   @Public()
   @Post('activate')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Activar cuenta de usuario y establecer contraseña' })
+  @ApiOperation({
+    summary: 'Activar cuenta de usuario y establecer contraseña',
+  })
   @ApiResponse({ status: 200, description: 'Cuenta activada exitosamente' })
   async activateAccount(@Body() dto: ActivateUserDto) {
     return this.activateUserUseCase.execute(dto);
@@ -82,8 +97,13 @@ export class UsersController {
   @ApiBearerAuth()
   @RequirePermissions('users.update')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Reenviar / regenerar enlace de activación (expiración 48 hrs)' })
-  @ApiResponse({ status: 200, description: 'Nuevo token de activación generado exitosamente' })
+  @ApiOperation({
+    summary: 'Reenviar / regenerar enlace de activación (expiración 48 hrs)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Nuevo token de activación generado exitosamente',
+  })
   async resendActivation(@Param('id', ParseUUIDPipe) id: string) {
     const result = await this.resendActivationUseCase.execute(id);
     return {
@@ -97,7 +117,9 @@ export class UsersController {
   @Get()
   @ApiBearerAuth()
   @RequirePermissions('users.read')
-  @ApiOperation({ summary: 'Listar usuarios paginados con opciones de búsqueda y filtros' })
+  @ApiOperation({
+    summary: 'Listar usuarios paginados con opciones de búsqueda y filtros',
+  })
   @ApiResponse({ status: 200, description: 'Lista paginada de usuarios' })
   async getUsers(@Query() query: QueryUsersDto) {
     return this.getUsersUseCase.execute(query);
@@ -131,9 +153,29 @@ export class UsersController {
   @ApiBearerAuth()
   @RequirePermissions('users.delete')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Eliminación lógica (soft-delete) de un usuario' })
+  @ApiOperation({ summary: 'Eliminar un usuario' })
   @ApiResponse({ status: 200, description: 'Usuario eliminado exitosamente' })
   async deleteUser(@Param('id', ParseUUIDPipe) id: string) {
-    return this.deleteUserUseCase.execute(id);
+    await this.deleteUserUseCase.execute(id);
+    return {
+      message: 'Usuario eliminado exitosamente.',
+    };
+  }
+
+  @Put('permissions')
+  @ApiBearerAuth()
+  @RequirePermissions('users.update')
+  @ApiOperation({
+    summary: 'Sobrescribir permisos de usuarios (Modelo B: Grant/Deny)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Sobrescrituras aplicadas exitosamente',
+  })
+  async overridePermissions(@Body() dto: OverrideUserPermissionsDto) {
+    await this.overrideUserPermissionsUseCase.execute(dto);
+    return {
+      message: `Sobrescrituras de permisos aplicadas exitosamente a ${dto.userIds.length} usuario(s).`,
+    };
   }
 }

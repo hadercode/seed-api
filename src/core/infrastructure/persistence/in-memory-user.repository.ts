@@ -26,7 +26,9 @@ export class InMemoryUserRepository implements IUserRepository {
     return null;
   }
 
-  async findAll(options: FindUsersOptions = {}): Promise<PaginatedResult<User>> {
+  async findAll(
+    options: FindUsersOptions = {},
+  ): Promise<PaginatedResult<User>> {
     let list = Array.from(this.users.values()).filter((u) => !u.isDeleted);
 
     if (options.search) {

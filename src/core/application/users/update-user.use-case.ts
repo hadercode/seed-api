@@ -32,7 +32,9 @@ export class UpdateUserUseCase {
       if (input.roleIds.length > 0) {
         roles = await this.rbacRepo.findRolesByIds(input.roleIds);
         if (roles.length !== input.roleIds.length) {
-          throw new BadRequestException('Uno o más roles especificados no existen.');
+          throw new BadRequestException(
+            'Uno o más roles especificados no existen.',
+          );
         }
       } else {
         roles = [];

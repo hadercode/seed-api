@@ -26,4 +26,3 @@ export interface IUserRepository {
   update(user: User): Promise<void>;
   softDelete(id: string): Promise<void>;
 }
-

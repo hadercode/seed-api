@@ -32,10 +32,7 @@ export class TypeOrmPasswordResetRepository implements IPasswordResetRepository 
   }
 
   async invalidatePreviousForUser(userId: string): Promise<void> {
-    await this.resetRepo.update(
-      { userId },
-      { usedAt: new Date() },
-    );
+    await this.resetRepo.update({ userId }, { usedAt: new Date() });
   }
 
   private toDomain(entity: PasswordResetOrmEntity): PasswordReset {

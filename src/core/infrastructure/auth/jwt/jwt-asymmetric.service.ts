@@ -46,7 +46,9 @@ export class JwtAsymmetricService {
         algorithms: ['RS256'],
       }) as JwtPayload;
     } catch (error) {
-      throw new UnauthorizedException(MessageHelper.get('auth', 'token_invalid', lang));
+      throw new UnauthorizedException(
+        MessageHelper.get('auth', 'token_invalid', lang),
+      );
     }
   }
 }

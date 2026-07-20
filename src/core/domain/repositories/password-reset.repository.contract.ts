@@ -8,4 +8,3 @@ export interface IPasswordResetRepository {
   update(reset: PasswordReset): Promise<void>;
   invalidatePreviousForUser(userId: string): Promise<void>;
 }
-

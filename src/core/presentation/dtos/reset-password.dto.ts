@@ -17,6 +17,8 @@ export class ResetPasswordDto {
   })
   @IsString({ message: 'La nueva contraseña debe ser una cadena de texto' })
   @IsNotEmpty({ message: 'La nueva contraseña es requerida' })
-  @MinLength(8, { message: 'La nueva contraseña debe tener al menos 8 caracteres' })
+  @MinLength(8, {
+    message: 'La nueva contraseña debe tener al menos 8 caracteres',
+  })
   newPassword!: string;
 }

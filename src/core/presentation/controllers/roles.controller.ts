@@ -12,7 +12,12 @@ import {
   HttpStatus,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { RequirePermissions } from '../../infrastructure/auth/decorators/require-permissions.decorator';
 import { CurrentUser } from '../../infrastructure/auth/decorators/current-user.decorator';
 
@@ -22,11 +27,13 @@ import { GetRoleByIdUseCase } from '../../application/roles/get-role-by-id.use-c
 import { UpdateRoleUseCase } from '../../application/roles/update-role.use-case';
 import { ToggleRoleStatusUseCase } from '../../application/roles/toggle-role-status.use-case';
 import { DeleteRoleUseCase } from '../../application/roles/delete-role.use-case';
+import { AssignRolePermissionsUseCase } from '../../application/roles/assign-role-permissions.use-case';
 
 import { CreateRoleDto } from '../dtos/roles/create-role.dto';
 import { UpdateRoleDto } from '../dtos/roles/update-role.dto';
 import { ToggleRoleStatusDto } from '../dtos/roles/toggle-role-status.dto';
 import { QueryRolesDto } from '../dtos/roles/query-roles.dto';
+import { AssignRolePermissionsDto } from '../dtos/roles/assign-role-permissions.dto';
 
 @ApiTags('Roles')
 @Controller('api/v1/roles')
@@ -38,13 +45,19 @@ export class RolesController {
     private readonly updateRoleUseCase: UpdateRoleUseCase,
     private readonly toggleRoleStatusUseCase: ToggleRoleStatusUseCase,
     private readonly deleteRoleUseCase: DeleteRoleUseCase,
+    private readonly assignRolePermissionsUseCase: AssignRolePermissionsUseCase,
   ) {}
 
   @Get()
   @ApiBearerAuth()
   @RequirePermissions('roles.read')
-  @ApiOperation({ summary: 'Listar roles paginados con conteo de usuarios asignados' })
-  @ApiResponse({ status: 200, description: 'Lista de roles obtenida exitosamente' })
+  @ApiOperation({
+    summary: 'Listar roles paginados con conteo de usuarios asignados',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de roles obtenida exitosamente',
+  })
   async getRoles(@Query() query: QueryRolesDto) {
     const result = await this.getRolesUseCase.execute(query);
     return {
@@ -110,7 +123,9 @@ export class RolesController {
   @Put(':id')
   @ApiBearerAuth()
   @RequirePermissions('roles.update')
-  @ApiOperation({ summary: 'Editar información de un rol (nombre y descripción)' })
+  @ApiOperation({
+    summary: 'Editar información de un rol (nombre y descripción)',
+  })
   @ApiResponse({ status: 200, description: 'Rol actualizado exitosamente' })
   async updateRole(
     @Param('id', ParseUUIDPipe) id: string,
@@ -137,7 +152,10 @@ export class RolesController {
   @ApiBearerAuth()
   @RequirePermissions('roles.update')
   @ApiOperation({ summary: 'Activar o desactivar un rol' })
-  @ApiResponse({ status: 200, description: 'Estado del rol actualizado exitosamente' })
+  @ApiResponse({
+    status: 200,
+    description: 'Estado del rol actualizado exitosamente',
+  })
   async toggleRoleStatus(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ToggleRoleStatusDto,
@@ -161,12 +179,26 @@ export class RolesController {
   @ApiBearerAuth()
   @RequirePermissions('roles.delete')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Eliminar un rol (solo si no tiene usuarios asignados)' })
+  @ApiOperation({
+    summary: 'Eliminar un rol (solo si no tiene usuarios asignados)',
+  })
   @ApiResponse({ status: 200, description: 'Rol eliminado exitosamente' })
   async deleteRole(@Param('id', ParseUUIDPipe) id: string) {
     await this.deleteRoleUseCase.execute(id);
     return {
       message: 'Rol eliminado exitosamente.',
+    };
+  }
+
+  @Put('permissions')
+  @ApiBearerAuth()
+  @RequirePermissions('roles.update')
+  @ApiOperation({ summary: 'Asignar permisos a roles (reemplazo completo)' })
+  @ApiResponse({ status: 200, description: 'Permisos asignados exitosamente' })
+  async assignPermissions(@Body() dto: AssignRolePermissionsDto) {
+    await this.assignRolePermissionsUseCase.execute(dto);
+    return {
+      message: `Permisos asignados exitosamente a ${dto.roleIds.length} rol(es).`,
     };
   }
 }

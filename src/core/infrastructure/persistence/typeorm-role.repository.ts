@@ -65,7 +65,9 @@ export class TypeOrmRoleRepository implements IRoleRepository {
     return this.toDomain(entity);
   }
 
-  async findAll(options: FindRolesQueryOptions = {}): Promise<FindRolesQueryResult> {
+  async findAll(
+    options: FindRolesQueryOptions = {},
+  ): Promise<FindRolesQueryResult> {
     const page = options.page && options.page > 0 ? options.page : 1;
     const limit = options.limit && options.limit > 0 ? options.limit : 10;
     const skip = (page - 1) * limit;
@@ -105,7 +107,9 @@ export class TypeOrmRoleRepository implements IRoleRepository {
     return counts[roleId] || 0;
   }
 
-  async getUserCountsForRoleIds(roleIds: string[]): Promise<Record<string, number>> {
+  async getUserCountsForRoleIds(
+    roleIds: string[],
+  ): Promise<Record<string, number>> {
     if (roleIds.length === 0) return {};
 
     const rawResults = await this.userRepo

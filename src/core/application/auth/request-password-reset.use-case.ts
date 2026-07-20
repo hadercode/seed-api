@@ -15,9 +15,15 @@ export class RequestPasswordResetUseCase {
     private readonly passwordResetRepository: IPasswordResetRepository,
   ) {}
 
-  async execute(command: RequestPasswordResetCommand): Promise<{ token: string | null; message: string }> {
+  async execute(
+    command: RequestPasswordResetCommand,
+  ): Promise<{ token: string | null; message: string }> {
     const user = await this.userRepository.findByEmail(command.email);
-    const genericMessage = MessageHelper.get('auth', 'forgot_password_sent', command.lang);
+    const genericMessage = MessageHelper.get(
+      'auth',
+      'forgot_password_sent',
+      command.lang,
+    );
 
     if (!user || !user.isActive || user.isDeleted) {
       return { token: null, message: genericMessage };

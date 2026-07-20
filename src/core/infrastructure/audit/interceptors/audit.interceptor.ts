@@ -8,11 +8,12 @@ import {
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { randomUUID } from 'crypto';
-import {
-  AUDIT_LOG_REPOSITORY,
-} from '../../../domain/repositories/audit-log.repository.contract';
+import { AUDIT_LOG_REPOSITORY } from '../../../domain/repositories/audit-log.repository.contract';
 import type { IAuditLogRepository } from '../../../domain/repositories/audit-log.repository.contract';
-import { AuditLog, AuditAction } from '../../../domain/entities/audit-log.entity';
+import {
+  AuditLog,
+  AuditAction,
+} from '../../../domain/entities/audit-log.entity';
 
 @Injectable()
 export class AuditInterceptor implements NestInterceptor {
@@ -21,7 +22,10 @@ export class AuditInterceptor implements NestInterceptor {
     private readonly auditRepository: IAuditLogRepository,
   ) {}
 
-  async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
+  async intercept(
+    context: ExecutionContext,
+    next: CallHandler,
+  ): Promise<Observable<any>> {
     if (context.getType() !== 'http') {
       return next.handle();
     }
@@ -66,7 +70,10 @@ export class AuditInterceptor implements NestInterceptor {
     let previousState: Record<string, any> | null = null;
     if ((action === 'UPDATE' || action === 'DELETE') && entityId !== 'N/A') {
       try {
-        previousState = await this.auditRepository.getEntitySnapshot(entityName, entityId);
+        previousState = await this.auditRepository.getEntitySnapshot(
+          entityName,
+          entityId,
+        );
       } catch (err) {
         previousState = null;
       }
@@ -77,7 +84,10 @@ export class AuditInterceptor implements NestInterceptor {
         next: (responseData) => {
           let newState: Record<string, any> | null = null;
           if (action === 'CREATE' || action === 'UPDATE') {
-            newState = typeof responseData === 'object' ? responseData : { result: responseData };
+            newState =
+              typeof responseData === 'object'
+                ? responseData
+                : { result: responseData };
           }
 
           this.saveLog({

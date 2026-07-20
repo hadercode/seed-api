@@ -118,4 +118,3 @@ export class User {
     this._updatedAt = new Date();
   }
 }
-

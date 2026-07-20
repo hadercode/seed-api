@@ -35,7 +35,9 @@ describe('ResendActivationUseCase', () => {
   });
 
   it('debe lanzar NotFoundException si el usuario no existe', async () => {
-    await expect(useCase.execute('usr-nonexistent')).rejects.toThrow(NotFoundException);
+    await expect(useCase.execute('usr-nonexistent')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('debe lanzar BadRequestException si el usuario ya está activo', async () => {

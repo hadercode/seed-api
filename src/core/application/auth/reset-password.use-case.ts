@@ -18,16 +18,23 @@ export class ResetPasswordUseCase {
   ) {}
 
   async execute(command: ResetPasswordCommand): Promise<void> {
-    const tokenHash = createHash('sha256').update(command.tokenRaw).digest('hex');
+    const tokenHash = createHash('sha256')
+      .update(command.tokenRaw)
+      .digest('hex');
 
-    const resetRecord = await this.passwordResetRepository.findByTokenHash(tokenHash);
+    const resetRecord =
+      await this.passwordResetRepository.findByTokenHash(tokenHash);
     if (!resetRecord || resetRecord.isUsed || resetRecord.isExpired) {
-      throw new DomainException(MessageHelper.get('auth', 'reset_token_invalid', command.lang));
+      throw new DomainException(
+        MessageHelper.get('auth', 'reset_token_invalid', command.lang),
+      );
     }
 
     const user = await this.userRepository.findById(resetRecord.userId);
     if (!user || !user.isActive || user.isDeleted) {
-      throw new DomainException(MessageHelper.get('auth', 'user_inactive', command.lang));
+      throw new DomainException(
+        MessageHelper.get('auth', 'user_inactive', command.lang),
+      );
     }
 
     const newHash = await bcrypt.hash(command.newPasswordRaw, 10);

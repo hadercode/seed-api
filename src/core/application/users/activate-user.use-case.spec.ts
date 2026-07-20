@@ -29,7 +29,10 @@ describe('ActivateUserUseCase', () => {
     await userRepo.save(user);
 
     const rawToken = 'valid-activation-token-123';
-    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(rawToken)
+      .digest('hex');
 
     const resetToken = new PasswordReset({
       id: 'rst-1',
@@ -75,7 +78,10 @@ describe('ActivateUserUseCase', () => {
     await userRepo.save(user);
 
     const rawToken = 'used-token-123';
-    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(rawToken)
+      .digest('hex');
 
     const resetToken = new PasswordReset({
       id: 'rst-2',
@@ -91,6 +97,8 @@ describe('ActivateUserUseCase', () => {
         token: rawToken,
         newPassword: 'NewPassword123!',
       }),
-    ).rejects.toThrow('El enlace de activación es inválido o ha caducado. Solicite un nuevo enlace de activación.');
+    ).rejects.toThrow(
+      'El enlace de activación es inválido o ha caducado. Solicite un nuevo enlace de activación.',
+    );
   });
 });

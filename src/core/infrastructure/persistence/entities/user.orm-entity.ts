@@ -6,9 +6,11 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   ManyToMany,
+  OneToMany,
   JoinTable,
 } from 'typeorm';
 import { RoleOrmEntity } from './role.orm-entity';
+import { UserPermissionOrmEntity } from './user-permission.orm-entity';
 
 @Entity('users')
 export class UserOrmEntity {
@@ -39,7 +41,11 @@ export class UserOrmEntity {
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamp with time zone' })
   updatedAt: Date;
 
-  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamp with time zone', nullable: true })
+  @DeleteDateColumn({
+    name: 'deleted_at',
+    type: 'timestamp with time zone',
+    nullable: true,
+  })
   deletedAt: Date | null;
 
   @Column({ name: 'created_by_id', type: 'uuid', nullable: true })
@@ -52,4 +58,7 @@ export class UserOrmEntity {
     inverseJoinColumn: { name: 'role_id', referencedColumnName: 'id' },
   })
   roles: RoleOrmEntity[];
+
+  @OneToMany(() => UserPermissionOrmEntity, (up) => up.user, { eager: true })
+  userPermissions: UserPermissionOrmEntity[];
 }

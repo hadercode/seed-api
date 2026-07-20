@@ -7,6 +7,7 @@ import { GetUsersUseCase } from '../../application/users/get-users.use-case';
 import { GetUserByIdUseCase } from '../../application/users/get-user-by-id.use-case';
 import { UpdateUserUseCase } from '../../application/users/update-user.use-case';
 import { DeleteUserUseCase } from '../../application/users/delete-user.use-case';
+import { OverrideUserPermissionsUseCase } from '../../application/users/override-user-permissions.use-case';
 import { User } from '../../domain/entities/user.entity';
 
 describe('UsersController', () => {
@@ -67,17 +68,28 @@ describe('UsersController', () => {
     }),
   };
 
+  const mockOverrideUserPermissionsUseCase = {
+    execute: jest.fn().mockResolvedValue(undefined),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UsersController],
       providers: [
         { provide: CreateUserUseCase, useValue: mockCreateUserUseCase },
         { provide: ActivateUserUseCase, useValue: mockActivateUserUseCase },
-        { provide: ResendActivationUseCase, useValue: mockResendActivationUseCase },
+        {
+          provide: ResendActivationUseCase,
+          useValue: mockResendActivationUseCase,
+        },
         { provide: GetUsersUseCase, useValue: mockGetUsersUseCase },
         { provide: GetUserByIdUseCase, useValue: mockGetUserByIdUseCase },
         { provide: UpdateUserUseCase, useValue: mockUpdateUserUseCase },
         { provide: DeleteUserUseCase, useValue: mockDeleteUserUseCase },
+        {
+          provide: OverrideUserPermissionsUseCase,
+          useValue: mockOverrideUserPermissionsUseCase,
+        },
       ],
     }).compile();
 

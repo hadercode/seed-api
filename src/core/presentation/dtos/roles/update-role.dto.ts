@@ -8,7 +8,9 @@ export class UpdateRoleDto {
   })
   @IsString()
   @IsNotEmpty({ message: 'El nombre del rol es requerido' })
-  @MaxLength(100, { message: 'El nombre del rol no debe exceder los 100 caracteres' })
+  @MaxLength(100, {
+    message: 'El nombre del rol no debe exceder los 100 caracteres',
+  })
   name: string;
 
   @ApiPropertyOptional({
