@@ -1,0 +1,89 @@
+import { Controller, Post, Body, Get, UseGuards } from '@nestjs/common';
+import { Public } from '../../infrastructure/auth/decorators/public.decorator';
+import { CurrentUser } from '../../infrastructure/auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../../infrastructure/auth/guards/jwt-auth.guard';
+import { JwtAsymmetricService } from '../../infrastructure/auth/jwt/jwt-asymmetric.service';
+import type { JwtPayload } from '../../infrastructure/auth/jwt/jwt-asymmetric.service';
+import { LoginUseCase } from '../../application/auth/login.use-case';
+import { RequestPasswordResetUseCase } from '../../application/auth/request-password-reset.use-case';
+import { ResetPasswordUseCase } from '../../application/auth/reset-password.use-case';
+import { LoginDto } from '../dtos/login.dto';
+import { RequestPasswordResetDto } from '../dtos/request-password-reset.dto';
+import { ResetPasswordDto } from '../dtos/reset-password.dto';
+import { Responses } from '../../infrastructure/http/helpers/responses.helper';
+
+@Controller('api/v1/auth')
+export class AuthController {
+  constructor(
+    private readonly loginUseCase: LoginUseCase,
+    private readonly requestPasswordResetUseCase: RequestPasswordResetUseCase,
+    private readonly resetPasswordUseCase: ResetPasswordUseCase,
+    private readonly jwtService: JwtAsymmetricService,
+  ) {}
+
+  @Public()
+  @Post('login')
+  async login(@Body() dto: LoginDto) {
+    const result = await this.loginUseCase.execute({
+      email: dto.email,
+      passwordRaw: dto.password,
+    });
+
+    const accessToken = this.jwtService.signAccessToken({
+      sub: result.userId,
+      email: result.email,
+      isSuperAdmin: result.isSuperAdmin,
+    });
+
+    const refreshToken = this.jwtService.signRefreshToken({
+      sub: result.userId,
+      email: result.email,
+      isSuperAdmin: result.isSuperAdmin,
+    });
+
+    return Responses.ok(
+      {
+        accessToken,
+        refreshToken,
+        user: {
+          id: result.userId,
+          email: result.email,
+          firstName: result.firstName,
+          lastName: result.lastName,
+          isSuperAdmin: result.isSuperAdmin,
+        },
+      },
+      'Inicio de sesión exitoso',
+    );
+  }
+
+  @Public()
+  @Post('forgot-password')
+  async forgotPassword(@Body() dto: RequestPasswordResetDto) {
+    const result = await this.requestPasswordResetUseCase.execute({
+      email: dto.email,
+    });
+
+    return Responses.ok(
+      { resetTokenDemo: result.token },
+      result.message,
+    );
+  }
+
+  @Public()
+  @Post('reset-password')
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    await this.resetPasswordUseCase.execute({
+      tokenRaw: dto.token,
+      newPasswordRaw: dto.newPassword,
+    });
+
+    return Responses.ok(null, 'Contraseña actualizada exitosamente');
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  async me(@CurrentUser() user: JwtPayload) {
+    return Responses.ok(user, 'Perfil obtenido exitosamente');
+  }
+}
