@@ -1,0 +1,176 @@
+{
+  "info": {
+    "_postman_id": "8a3d1b9e-6472-4e9f-93d1-roles0000001",
+    "name": "Roles Module - Seed API",
+    "description": "Colección de endpoints para la administración y gestión de roles RBAC en la API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "List Roles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/roles?page=1&limit=10&search=&isActive=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "roles"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" },
+            { "key": "search", "value": "" },
+            { "key": "isActive", "value": "true" }
+          ]
+        },
+        "description": "Obtiene una lista paginada de roles registrados en el sistema."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Role By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/roles/:id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "roles", ":id"],
+          "variable": [
+            {
+              "key": "id",
+              "value": "c7a8b9d0-1234-4567-89ab-cdef01234567"
+            }
+          ]
+        },
+        "description": "Obtiene el detalle completo de un rol por su ID."
+      },
+      "response": []
+    },
+    {
+      "name": "Create Role",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"AUDITOR\",\n  \"name\": \"Auditor de Operaciones\",\n  \"description\": \"Rol de solo lectura para reportes e inspecciones\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/roles",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "roles"]
+        },
+        "description": "Crea un nuevo rol en el sistema."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Role",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Auditor Senior de Operaciones\",\n  \"description\": \"Rol de solo lectura para auditorías internas y externas\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/roles/:id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "roles", ":id"],
+          "variable": [
+            {
+              "key": "id",
+              "value": "f1e2d3c4-b5a6-7890-1234-56789abcdef0"
+            }
+          ]
+        },
+        "description": "Actualiza el nombre y descripción de un rol existente."
+      },
+      "response": []
+    },
+    {
+      "name": "Toggle Role Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isActive\": false\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/roles/:id/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "roles", ":id", "status"],
+          "variable": [
+            {
+              "key": "id",
+              "value": "f1e2d3c4-b5a6-7890-1234-56789abcdef0"
+            }
+          ]
+        },
+        "description": "Activa o desactiva la disponibilidad de un rol."
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Role",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/roles/:id",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "roles", ":id"],
+          "variable": [
+            {
+              "key": "id",
+              "value": "f1e2d3c4-b5a6-7890-1234-56789abcdef0"
+            }
+          ]
+        },
+        "description": "Elimina un rol si no tiene usuarios asignados."
+      },
+      "response": []
+    }
+  ]
+}

@@ -6,6 +6,32 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ---
 
+## [0.3.0] - 2026-07-20
+
+### 🚀 Added
+- **Módulo de Gestión de Roles (`src/core/roles`)**:
+  - **Dominio y Entidad Rica**: Entidad `Role` con campo `isActive`, métodos de actualización de detalles, alternancia de estado y borrado lógico (*soft delete*).
+  - **Repositorios y Persistencia TypeORM**: Implementación de `TypeOrmRoleRepository` con conteo dinámico de usuarios asignados (`userCounts`), soporte para paginación, filtros por texto/estado y borrado lógico.
+  - **Casos de Uso Desacoplados**:
+    - `CreateRoleUseCase`: Creación con código único (`code`) en mayúsculas.
+    - `GetRolesUseCase`: Listado paginado con metadatos y propiedad calculada `usersCount`.
+    - `GetRoleByIdUseCase`: Obtención por ID con conteo de usuarios.
+    - `UpdateRoleUseCase`: Edición de nombre y descripción manteniendo inmutable el código.
+    - `ToggleRoleStatusUseCase`: Activación / desactivación de disponibilidad de roles.
+    - `DeleteRoleUseCase`: Eliminación con validación estricta de asignaciones (`usersCount === 0`).
+  - **Controlador REST API**: `RolesController` en `/api/v1/roles` decorado con `@RequirePermissions()` (`roles.read`, `roles.create`, `roles.update`, `roles.delete`).
+  - **Pruebas Unitarias**: Suite completa de pruebas unitarias en `roles.use-case.spec.ts`.
+- **Documentación Técnica del Módulo de Roles**:
+  - Especificación funcional en [roles-module.spec.md](file:///c:/Projects/NODE/seed-api/docs/roles/roles-module.spec.md).
+  - Diccionario de datos en [roles-dictionary.md](file:///c:/Projects/NODE/seed-api/docs/roles/roles-dictionary.md).
+  - Script DDL PostgreSQL en [roles-schema.sql](file:///c:/Projects/NODE/seed-api/docs/roles/roles-schema.sql).
+  - Contrato API REST en [roles.contract.md](file:///c:/Projects/NODE/seed-api/docs/roles/roles.contract.md).
+  - Colección de Postman individual en [roles.postman_collection.json](file:///c:/Projects/NODE/seed-api/docs/roles/roles.postman_collection.json).
+  - Colección de Postman global actualizada en [seed_api.postman_collection.json](file:///c:/Projects/NODE/seed-api/docs/seed_api.postman_collection.json).
+  - Reporte de Riesgos Obligatorio de QA en [qa-risk-report.md](file:///c:/Projects/NODE/seed-api/docs/roles/qa-risk-report.md).
+
+---
+
 ## [0.2.0] - 2026-07-20
 
 ### 🚀 Added

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "seed-api-global-collection-v1",
     "name": "Seed API - Complete Workspace Collection",
-    "description": "Colección Global de API Endpoints consolidados para el proyecto Seed API (incluye Core, Users y módulos futuros).",
+    "description": "Colección Global de API Endpoints consolidados para el proyecto Seed API (incluye Core, Users, Roles y módulos futuros).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -221,6 +221,128 @@
               "path": ["api", "v1", "users", ":userId"],
               "variable": [
                 { "key": "userId", "value": "USER_ID_HERE" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "1. Listar Roles Paginados",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles?page=1&limit=10&search=&isActive=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "roles"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "" },
+                { "key": "isActive", "value": "true" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Detalle de Rol por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles/:roleId",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "roles", ":roleId"],
+              "variable": [
+                { "key": "roleId", "value": "ROLE_ID_HERE" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Crear Nuevo Rol",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"AUDITOR\",\n  \"name\": \"Auditor de Operaciones\",\n  \"description\": \"Rol de solo lectura para reportes e inspecciones\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "roles"]
+            }
+          }
+        },
+        {
+          "name": "4. Editar Rol",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Auditor Senior de Operaciones\",\n  \"description\": \"Rol de solo lectura para auditorías internas y externas\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles/:roleId",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "roles", ":roleId"],
+              "variable": [
+                { "key": "roleId", "value": "ROLE_ID_HERE" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Activar / Desactivar Rol",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles/:roleId/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "roles", ":roleId", "status"],
+              "variable": [
+                { "key": "roleId", "value": "ROLE_ID_HERE" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Eliminar Rol (Solo si usersCount === 0)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/roles/:roleId",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "roles", ":roleId"],
+              "variable": [
+                { "key": "roleId", "value": "ROLE_ID_HERE" }
               ]
             }
           }

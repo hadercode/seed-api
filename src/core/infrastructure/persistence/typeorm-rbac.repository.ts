@@ -67,6 +67,7 @@ export class TypeOrmRbacRepository implements IRbacRepository {
       code: entity.code,
       name: entity.name,
       description: entity.description,
+      isActive: entity.isActive,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
       deletedAt: entity.deletedAt,

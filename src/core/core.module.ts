@@ -7,6 +7,7 @@ import { USER_REPOSITORY } from './domain/repositories/user.repository.contract'
 import { RBAC_REPOSITORY } from './domain/repositories/rbac.repository.contract';
 import { AUDIT_LOG_REPOSITORY } from './domain/repositories/audit-log.repository.contract';
 import { PASSWORD_RESET_REPOSITORY } from './domain/repositories/password-reset.repository.contract';
+import { ROLE_REPOSITORY } from './domain/repositories/role.repository.contract';
 
 // TypeORM Entities
 import { UserOrmEntity } from './infrastructure/persistence/entities/user.orm-entity';
@@ -18,6 +19,7 @@ import { PasswordResetOrmEntity } from './infrastructure/persistence/entities/pa
 import { TypeOrmUserRepository } from './infrastructure/persistence/typeorm-user.repository';
 import { TypeOrmRbacRepository } from './infrastructure/persistence/typeorm-rbac.repository';
 import { TypeOrmPasswordResetRepository } from './infrastructure/persistence/typeorm-password-reset.repository';
+import { TypeOrmRoleRepository } from './infrastructure/persistence/typeorm-role.repository';
 import { InMemoryAuditLogRepository } from './infrastructure/persistence/in-memory-audit-log.repository';
 
 // Use Cases - Auth & RBAC & Audit
@@ -36,6 +38,14 @@ import { GetUserByIdUseCase } from './application/users/get-user-by-id.use-case'
 import { UpdateUserUseCase } from './application/users/update-user.use-case';
 import { DeleteUserUseCase } from './application/users/delete-user.use-case';
 
+// Use Cases - Role Management
+import { CreateRoleUseCase } from './application/roles/create-role.use-case';
+import { GetRolesUseCase } from './application/roles/get-roles.use-case';
+import { GetRoleByIdUseCase } from './application/roles/get-role-by-id.use-case';
+import { UpdateRoleUseCase } from './application/roles/update-role.use-case';
+import { ToggleRoleStatusUseCase } from './application/roles/toggle-role-status.use-case';
+import { DeleteRoleUseCase } from './application/roles/delete-role.use-case';
+
 // Infrastructure Services & Guards
 import { JwtAsymmetricService } from './infrastructure/auth/jwt/jwt-asymmetric.service';
 import { JwtAuthGuard } from './infrastructure/auth/guards/jwt-auth.guard';
@@ -47,6 +57,7 @@ import { GlobalExceptionFilter } from './infrastructure/http/filters/global-exce
 // Presentation Controllers
 import { AuthController } from './presentation/controllers/auth.controller';
 import { UsersController } from './presentation/controllers/users.controller';
+import { RolesController } from './presentation/controllers/roles.controller';
 
 @Global()
 @Module({
@@ -62,6 +73,7 @@ import { UsersController } from './presentation/controllers/users.controller';
   controllers: [
     AuthController,
     UsersController,
+    RolesController,
   ],
   providers: [
     // Repositories
@@ -69,6 +81,7 @@ import { UsersController } from './presentation/controllers/users.controller';
     { provide: RBAC_REPOSITORY, useClass: TypeOrmRbacRepository },
     { provide: AUDIT_LOG_REPOSITORY, useClass: InMemoryAuditLogRepository },
     { provide: PASSWORD_RESET_REPOSITORY, useClass: TypeOrmPasswordResetRepository },
+    { provide: ROLE_REPOSITORY, useClass: TypeOrmRoleRepository },
 
     // Infrastructure Services
     JwtAsymmetricService,
@@ -139,6 +152,38 @@ import { UsersController } from './presentation/controllers/users.controller';
       inject: [USER_REPOSITORY],
     },
 
+    // Use Cases Factory Providers - Roles
+    {
+      provide: CreateRoleUseCase,
+      useFactory: (roleRepo) => new CreateRoleUseCase(roleRepo),
+      inject: [ROLE_REPOSITORY],
+    },
+    {
+      provide: GetRolesUseCase,
+      useFactory: (roleRepo) => new GetRolesUseCase(roleRepo),
+      inject: [ROLE_REPOSITORY],
+    },
+    {
+      provide: GetRoleByIdUseCase,
+      useFactory: (roleRepo) => new GetRoleByIdUseCase(roleRepo),
+      inject: [ROLE_REPOSITORY],
+    },
+    {
+      provide: UpdateRoleUseCase,
+      useFactory: (roleRepo) => new UpdateRoleUseCase(roleRepo),
+      inject: [ROLE_REPOSITORY],
+    },
+    {
+      provide: ToggleRoleStatusUseCase,
+      useFactory: (roleRepo) => new ToggleRoleStatusUseCase(roleRepo),
+      inject: [ROLE_REPOSITORY],
+    },
+    {
+      provide: DeleteRoleUseCase,
+      useFactory: (roleRepo) => new DeleteRoleUseCase(roleRepo),
+      inject: [ROLE_REPOSITORY],
+    },
+
     // Guards & Interceptors
     RbacGuard,
     AuditInterceptor,
@@ -150,6 +195,7 @@ import { UsersController } from './presentation/controllers/users.controller';
     RBAC_REPOSITORY,
     AUDIT_LOG_REPOSITORY,
     PASSWORD_RESET_REPOSITORY,
+    ROLE_REPOSITORY,
     JwtAsymmetricService,
     JwtAuthGuard,
     RbacGuard,
