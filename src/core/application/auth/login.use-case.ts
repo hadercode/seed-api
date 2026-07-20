@@ -1,10 +1,12 @@
 import { IUserRepository } from '../../domain/repositories/user.repository.contract';
 import { UnauthorizedDomainException } from '../../domain/exceptions/domain.exception';
+import { MessageHelper } from '../../infrastructure/http/helpers/i18n-message.helper';
 import * as bcrypt from 'bcrypt';
 
 export interface LoginCommand {
   email: string;
   passwordRaw: string;
+  lang?: string;
 }
 
 export interface LoginResult {
@@ -21,12 +23,12 @@ export class LoginUseCase {
   async execute(command: LoginCommand): Promise<LoginResult> {
     const user = await this.userRepository.findByEmail(command.email);
     if (!user || !user.isActive || user.isDeleted) {
-      throw new UnauthorizedDomainException('Credenciales inválidas o cuenta inactiva');
+      throw new UnauthorizedDomainException(MessageHelper.get('auth', 'login_failed', command.lang));
     }
 
     const isValidPassword = await bcrypt.compare(command.passwordRaw, user.passwordHash);
     if (!isValidPassword) {
-      throw new UnauthorizedDomainException('Credenciales inválidas o cuenta inactiva');
+      throw new UnauthorizedDomainException(MessageHelper.get('auth', 'login_failed', command.lang));
     }
 
     return {

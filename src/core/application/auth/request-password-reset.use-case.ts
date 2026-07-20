@@ -1,10 +1,12 @@
 import { IUserRepository } from '../../domain/repositories/user.repository.contract';
 import { IPasswordResetRepository } from '../../domain/repositories/password-reset.repository.contract';
 import { PasswordReset } from '../../domain/entities/password-reset.entity';
+import { MessageHelper } from '../../infrastructure/http/helpers/i18n-message.helper';
 import { randomUUID, createHash } from 'crypto';
 
 export interface RequestPasswordResetCommand {
   email: string;
+  lang?: string;
 }
 
 export class RequestPasswordResetUseCase {
@@ -15,7 +17,7 @@ export class RequestPasswordResetUseCase {
 
   async execute(command: RequestPasswordResetCommand): Promise<{ token: string | null; message: string }> {
     const user = await this.userRepository.findByEmail(command.email);
-    const genericMessage = 'Si el correo electrónico existe en nuestro sistema, se ha enviado un enlace de recuperación.';
+    const genericMessage = MessageHelper.get('auth', 'forgot_password_sent', command.lang);
 
     if (!user || !user.isActive || user.isDeleted) {
       return { token: null, message: genericMessage };
@@ -24,7 +26,6 @@ export class RequestPasswordResetUseCase {
     const rawToken = randomUUID();
     const tokenHash = createHash('sha256').update(rawToken).digest('hex');
 
-    // Token expira en 1 hora
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
     const resetRecord = new PasswordReset({

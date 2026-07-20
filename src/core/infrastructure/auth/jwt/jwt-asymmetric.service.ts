@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { MessageHelper } from '../../http/helpers/i18n-message.helper';
 import * as jwt from 'jsonwebtoken';
 
 export interface JwtPayload {
@@ -15,7 +16,6 @@ export class JwtAsymmetricService {
   private readonly publicKey: string;
 
   constructor(private readonly configService: ConfigService) {
-    // Lee las claves desde variables de entorno o usa una clave por defecto para entorno local
     this.privateKey =
       this.configService.get<string>('JWT_PRIVATE_KEY') ||
       '-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA0Y3...\n-----END RSA PRIVATE KEY-----';
@@ -40,13 +40,13 @@ export class JwtAsymmetricService {
     });
   }
 
-  verifyToken(token: string): JwtPayload {
+  verifyToken(token: string, lang?: string): JwtPayload {
     try {
       return jwt.verify(token, this.publicKey, {
         algorithms: ['RS256'],
       }) as JwtPayload;
     } catch (error) {
-      throw new UnauthorizedException('Token inválido, alterado o expirado');
+      throw new UnauthorizedException(MessageHelper.get('auth', 'token_invalid', lang));
     }
   }
 }
