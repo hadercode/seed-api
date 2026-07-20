@@ -7,15 +7,11 @@ import {
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { REQUIRE_PERMISSIONS_KEY } from '../decorators/require-permissions.decorator';
-import { CheckPermissionUseCase } from '../../../application/rbac/check-permission.use-case';
 import { MessageHelper } from '../../http/helpers/i18n-message.helper';
 
 @Injectable()
 export class RbacGuard implements CanActivate {
-  constructor(
-    private readonly reflector: Reflector,
-    private readonly checkPermissionUseCase: CheckPermissionUseCase,
-  ) {}
+  constructor(private readonly reflector: Reflector) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
@@ -47,13 +43,19 @@ export class RbacGuard implements CanActivate {
       );
     }
 
-    const userId = userPayload.sub;
     const isSuperAdmin = userPayload.isSuperAdmin ?? false;
 
-    const hasPermission = await this.checkPermissionUseCase.execute(
-      userId,
-      isSuperAdmin,
-      requiredPermissions,
+    if (isSuperAdmin) {
+      return true;
+    }
+
+    // Evaluación Apátrida (Stateless) usando los claims del JWT emitido por el Identity Server
+    const userPermissions: string[] = Array.isArray(userPayload.permissions)
+      ? userPayload.permissions
+      : [];
+
+    const hasPermission = requiredPermissions.every((perm) =>
+      userPermissions.includes(perm),
     );
 
     if (!hasPermission) {

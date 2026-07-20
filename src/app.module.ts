@@ -6,6 +6,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { CoreModule } from './core/core.module';
+import { ProductsModule } from './modules/products/products.module';
 import { GlobalExceptionFilter } from './core/infrastructure/http/filters/global-exception.filter';
 import { JSendResponseInterceptor } from './core/infrastructure/http/interceptors/jsend-response.interceptor';
 import { AuditInterceptor } from './core/infrastructure/audit/interceptors/audit.interceptor';
@@ -48,6 +49,7 @@ import { IpFilterGuard } from './core/infrastructure/security/guards/ip-filter.g
       ],
     }),
     CoreModule,
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [

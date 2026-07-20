@@ -6,6 +6,25 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ---
 
+## [1.0.0] - 2026-07-20
+
+### 🚀 Major Architectural Transformation (Resource Server RS256)
+- **Desacoplamiento Total de Identidad (Resource Server Mode)**:
+  - Remoción de la gestión de usuarios, login, contraseñas, roles y permisos locales hacia el `identity-service` centralizado.
+  - `JwtAsymmetricService` desacoplado de la clave privada (`JWT_PRIVATE_KEY`), operando exclusivamente mediante la clave pública (`JWT_PUBLIC_KEY`) para verificación de firmas RS256 en memoria (Latencia 0).
+  - `RbacGuard` transformado a un evaluador 100% apátrida (Stateless) que inspecciona directamente los permisos del payload del JWT (`permissions: string[]`).
+
+### 📦 Added
+- **Módulo de Ejemplo de Negocio (`Products`)**:
+  - Implementación completa bajo Clean Architecture (`Product` entity, `IProductRepository`, `ProductOrmEntity`, `ProductTypeOrmRepository`, `GetProductsUseCase`, `CreateProductUseCase`, `ProductsController`).
+  - Endpoints `/api/v1/products` (`GET` y `POST`) protegidos mediante `@RequirePermissions('products:read')` y `@RequirePermissions('products:create')`.
+
+### 📚 Documentation
+- Actualización de `README.md`, `intro.mdx` en Docusaurus con diagrama de secuencia Mermaid (`sequenceDiagram`) y guía rápida para desarrolladores.
+- Reestructuración de la carpeta `docs/` (`core-architecture.md`, `core-dictionary.md`, `core-schema.sql`, `core.contract.md`, `qa-risk-report.md`, `security-hardening.md` y colecciones de Postman).
+
+---
+
 ## [0.4.0] - 2026-07-20
 
 ### 🚀 Added

@@ -18,3 +18,17 @@ export class ForbiddenDomainException extends DomainException {
     this.name = 'ForbiddenDomainException';
   }
 }
+
+export class ConflictDomainException extends DomainException {
+  constructor(message: string = 'Conflict error') {
+    super(message);
+    this.name = 'ConflictDomainException';
+  }
+}
+
+export class NotFoundDomainException extends DomainException {
+  constructor(message: string = 'Resource not found') {
+    super(message);
+    this.name = 'NotFoundDomainException';
+  }
+}

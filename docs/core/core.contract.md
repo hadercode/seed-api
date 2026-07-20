@@ -1,111 +1,14 @@
-# 📄 Contrato de API REST: Módulo Core (`src/core`)
+# 📄 Contrato de API REST: `seed-api` (Resource Server)
 
-Este documento define la especificación OpenAPI / REST del módulo `core` (Autenticación, RBAC, Auditorías y Recuperación de Contraseñas).
-
----
-
-## 🔑 1. Autenticación (POST `/api/v1/auth/login`)
-Public Endpoint. Valida las credenciales del usuario y retorna los tokens JWT firmados con RS256.
-
-- **Método:** `POST`
-- **Ruta:** `/api/v1/auth/login`
-- **Headers:**
-  - `Content-Type: application/json`
-
-### Body (Request):
-```json
-{
-  "email": "admin@example.com",
-  "password": "Password123!"
-}
-```
-
-### Respuesta Éxito (200 OK):
-```json
-{
-  "status": "success",
-  "data": {
-    "accessToken": "eyJhbGciOiJSUzI1NiIs...",
-    "refreshToken": "eyJhbGciOiJSUzI1NiIs...",
-    "user": {
-      "id": "a3bb189e-8bf9-38b4-982c-49723019e123",
-      "email": "admin@example.com",
-      "firstName": "Admin",
-      "lastName": "User",
-      "isSuperAdmin": true,
-      "roles": ["seller","admin"]
-    }
-  },
-  "message": "Inicio de sesión exitoso"
-}
-```
-
-### Respuesta Error (401 Unauthorized):
-```json
-{
-  "status": "fail",
-  "message": "Credenciales inválidas o cuenta inactiva"
-}
-```
+Este documento especifica los contratos REST de **`seed-api`** (Demostración de Módulo de Negocio `Products` y Endpoints de Salud).
 
 ---
 
-## 📧 2. Solicitud de Recuperación de Contraseña (POST `/api/v1/auth/forgot-password`)
-Public Endpoint. Genera un token hash único con caducidad para restablecer contraseña.
-
-- **Método:** `POST`
-- **Ruta:** `/api/v1/auth/forgot-password`
-
-### Body (Request):
-```json
-{
-  "email": "usuario@empresa.com"
-}
-```
-
-### Respuesta Éxito (200 OK):
-```json
-{
-  "status": "success",
-  "data": {
-    "resetTokenDemo": "a7b3c2d4-..."
-  },
-  "message": "Si el correo electrónico existe en nuestro sistema, se ha enviado un enlace de recuperación."
-}
-```
-
----
-
-## 🔐 3. Restablecimiento de Contraseña (POST `/api/v1/auth/reset-password`)
-Public Endpoint. Recibe el token y la nueva contraseña para actualizar el hash.
-
-- **Método:** `POST`
-- **Ruta:** `/api/v1/auth/reset-password`
-
-### Body (Request):
-```json
-{
-  "token": "a7b3c2d4-...",
-  "newPassword": "NuevaPassword123!"
-}
-```
-
-### Respuesta Éxito (200 OK):
-```json
-{
-  "status": "success",
-  "data": null,
-  "message": "Contraseña actualizada exitosamente"
-}
-```
-
----
-
-## 👤 4. Consultar Perfil Autenticado (GET `/api/v1/auth/me`)
-Protected Endpoint (Requiere `Bearer <token>`).
+## 🛍️ 1. Listar Productos (`GET /api/v1/products`)
+Protected Endpoint. Requiere el permiso `products:read` en el token JWT RS256.
 
 - **Método:** `GET`
-- **Ruta:** `/api/v1/auth/me`
+- **Ruta:** `/api/v1/products`
 - **Headers:**
   - `Authorization: Bearer <accessToken>`
 
@@ -113,12 +16,80 @@ Protected Endpoint (Requiere `Bearer <token>`).
 ```json
 {
   "status": "success",
+  "data": [
+    {
+      "id": "e4a19b88-12ab-4c91-b32e-123456789abc",
+      "sku": "PROD-001",
+      "name": "Laptop Pro 15",
+      "description": "Laptop de alto rendimiento",
+      "price": 1299.99,
+      "stock": 25,
+      "isActive": true,
+      "createdAt": "2026-07-20T10:00:00.000Z",
+      "updatedAt": "2026-07-20T10:00:00.000Z"
+    }
+  ],
+  "message": "Products list retrieved successfully"
+}
+```
+
+### Respuesta Error (401 Unauthorized):
+```json
+{
+  "status": "fail",
   "data": {
-    "sub": "a3bb189e-8bf9-38b4-982c-49723019e123",
-    "email": "admin@example.com",
-    "isSuperAdmin": true,
-    "type": "access"
+    "message": "Token de autenticación no encontrado"
+  }
+}
+```
+
+### Respuesta Error (403 Forbidden):
+```json
+{
+  "status": "fail",
+  "data": {
+    "message": "Acceso denegado. No posee los permisos requeridos para esta acción"
+  }
+}
+```
+
+---
+
+## ➕ 2. Crear Producto (`POST /api/v1/products`)
+Protected Endpoint. Requiere el permiso `products:create` en el token JWT RS256.
+
+- **Método:** `POST`
+- **Ruta:** `/api/v1/products`
+- **Headers:**
+  - `Authorization: Bearer <accessToken>`
+  - `Content-Type: application/json`
+
+### Body (Request):
+```json
+{
+  "sku": "PROD-002",
+  "name": "Monitor 4K 27",
+  "description": "Monitor de ultra alta definición",
+  "price": 499.50,
+  "stock": 15
+}
+```
+
+### Respuesta Éxito (201 Created):
+```json
+{
+  "status": "success",
+  "data": {
+    "id": "f5b20c99-23bc-5d02-c43f-234567890def",
+    "sku": "PROD-002",
+    "name": "Monitor 4K 27",
+    "description": "Monitor de ultra alta definición",
+    "price": 499.50,
+    "stock": 15,
+    "isActive": true,
+    "createdAt": "2026-07-20T12:00:00.000Z",
+    "updatedAt": "2026-07-20T12:00:00.000Z"
   },
-  "message": "Perfil obtenido exitosamente"
+  "message": "Product created successfully"
 }
 ```

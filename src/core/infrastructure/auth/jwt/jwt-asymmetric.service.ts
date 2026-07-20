@@ -10,46 +10,38 @@ export interface JwtPayload {
   email: string;
   isSuperAdmin: boolean;
   type?: 'access' | 'refresh';
+  roles?: string[];
+  permissions?: string[];
+  iss?: string;
+  aud?: string;
 }
 
 @Injectable()
 export class JwtAsymmetricService {
-  private readonly privateKey: string;
   private readonly publicKey: string;
+  private readonly privateKeyDev?: string;
 
   constructor(private readonly configService: ConfigService) {
-    const rawPrivate = this.configService.get<string>('JWT_PRIVATE_KEY');
+    const nodeEnv = this.configService.get<string>('NODE_ENV');
     const rawPublic = this.configService.get<string>('JWT_PUBLIC_KEY');
 
-    if (rawPrivate && rawPublic && !rawPrivate.includes('...')) {
-      this.privateKey = rawPrivate.replace(/\\n/g, '\n');
+    if (rawPublic && !rawPublic.includes('...')) {
       this.publicKey = rawPublic.replace(/\\n/g, '\n');
     } else {
-      // Generación efímera en memoria para desarrollo/tests cuando no hay variables en .env
+      if (nodeEnv === 'production') {
+        throw new Error(
+          'Missing JWT_PUBLIC_KEY in production environment for RS256 token verification.',
+        );
+      }
+      // Generación efímera en memoria (Clave Pública y Privada) solo para desarrollo local y pruebas
       const keyPair = generateKeyPairSync('rsa', {
         modulusLength: 2048,
         publicKeyEncoding: { type: 'spki', format: 'pem' },
         privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
       });
-      this.privateKey = keyPair.privateKey;
       this.publicKey = keyPair.publicKey;
+      this.privateKeyDev = keyPair.privateKey;
     }
-  }
-
-  signAccessToken(payload: Omit<JwtPayload, 'type'>): string {
-    const fullPayload: JwtPayload = { ...payload, type: 'access' };
-    return jwt.sign(fullPayload, this.privateKey, {
-      algorithm: 'RS256',
-      expiresIn: '15m',
-    });
-  }
-
-  signRefreshToken(payload: Omit<JwtPayload, 'type'>): string {
-    const fullPayload: JwtPayload = { ...payload, type: 'refresh' };
-    return jwt.sign(fullPayload, this.privateKey, {
-      algorithm: 'RS256',
-      expiresIn: '7d',
-    });
   }
 
   verifyToken(token: string, lang?: string): JwtPayload {
@@ -62,5 +54,32 @@ export class JwtAsymmetricService {
         MessageHelper.get('auth', 'token_invalid', lang),
       );
     }
+  }
+
+  // Métodos auxiliares para firmas efímeras en desarrollo local y suites de prueba
+  signAccessToken(payload: Omit<JwtPayload, 'type'>): string {
+    if (!this.privateKeyDev) {
+      throw new Error(
+        'Token signing is disabled in Resource Server mode. Tokens must be issued by the central Identity Server.',
+      );
+    }
+    const fullPayload: JwtPayload = { ...payload, type: 'access' };
+    return jwt.sign(fullPayload, this.privateKeyDev, {
+      algorithm: 'RS256',
+      expiresIn: '15m',
+    });
+  }
+
+  signRefreshToken(payload: Omit<JwtPayload, 'type'>): string {
+    if (!this.privateKeyDev) {
+      throw new Error(
+        'Token signing is disabled in Resource Server mode. Tokens must be issued by the central Identity Server.',
+      );
+    }
+    const fullPayload: JwtPayload = { ...payload, type: 'refresh' };
+    return jwt.sign(fullPayload, this.privateKeyDev, {
+      algorithm: 'RS256',
+      expiresIn: '7d',
+    });
   }
 }

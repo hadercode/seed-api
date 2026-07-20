@@ -2,46 +2,62 @@
 sidebar_position: 1
 ---
 
-# Tutorial Intro
+# 🚀 Introducción a Seed API (Resource Server)
 
-Let's discover **Docusaurus in less than 5 minutes**.
+Bienvenido a la documentación oficial de **Seed API**.
 
-## Getting Started
+**Seed API** es la plantilla de código inicial (*boilerplate*) estandarizada para todos los **microservicios y APIs de negocio de la empresa** (ej: `billing-api`, `crm-api`, `products-api`).
 
-Get started by **creating a new site**.
+---
 
-Or **try Docusaurus immediately** with **[docusaurus.new](https://docusaurus.new)**.
+## 🏛️ Modelo de Seguridad Desacoplado (RS256)
 
-### What you'll need
+En la arquitectura corporativa, **`seed-api` opera exclusivamente como un Resource Server (Consumidor)**. No gestiona usuarios, contraseñas ni login. Toda la autenticación se delega centralizadamente al **`identity-service`**.
 
-- [Node.js](https://nodejs.org/en/download/) version 20.0 or above:
-  - When installing Node.js, you are recommended to check all checkboxes related to dependencies.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Usuario
+    participant Frontend as App Web / Móvil
+    participant Identity as identity-service (IdP)
+    participant SeedAPI as Microservicio de Negocio (seed-api)
 
-## Generate a new site
+    Usuario->>Frontend: 1. Ingresa credenciales (email/password)
+    Frontend->>Identity: 2. POST /api/v1/auth/login
+    Identity-->>Frontend: 3. Responde JWT firmado (con RS256 Clave Privada)
+    Note over Frontend: Almacena JWT con claims: sub, email, permissions[]
 
-Generate a new Docusaurus site using the **classic template**.
-
-The classic template will automatically be added to your project after you run the command:
-
-```bash
-npm init docusaurus@latest my-website classic
+    Usuario->>Frontend: 4. Interactúa con una función de negocio
+    Frontend->>SeedAPI: 5. GET /api/v1/products (Header Authorization: Bearer JWT)
+    Note over SeedAPI: Valida la firma del JWT con la Clave Pública RS256 (0 llamadas a BD)
+    Note over SeedAPI: Evalúa permissions[] o isSuperAdmin en memoria (Stateless)
+    SeedAPI-->>Frontend: 6. Responde 200 OK con los datos del recurso
 ```
 
-You can type this command into Command Prompt, Powershell, Terminal, or any other integrated terminal of your code editor.
+---
 
-The command also installs all necessary dependencies you need to run Docusaurus.
+## ✨ Beneficios para los Desarrolladores de la Empresa
 
-## Start your site
+1. **Desacoplamiento Total:** No necesitas programar login, hash de contraseñas ni tablas de usuarios en tu nuevo servicio.
+2. **Latencia Cero en Autorización:** Las peticiones se autorizan evaluando los permisos incluidos en el JWT firmado criptográficamente, sin realizar consultas SQL adicionales.
+3. **Clean Architecture Lista:** Estructura modular dividida en capas (`Domain`, `Application`, `Infrastructure`, `Presentation`).
+4. **Seguridad y Auditoría Preconfiguradas:** Filtros de IP, Throttling, Bitácora de Auditoría y manejo global de excepciones.
 
-Run the development server:
+---
 
-```bash
-cd my-website
-npm run start
-```
+## 📁 Módulo de Ejemplo Incluido (`Products`)
 
-The `cd` command changes the directory you're working with. In order to work with your newly created Docusaurus site, you'll need to navigate the terminal there.
+`seed-api` incluye el módulo `Products` como modelo demostrativo de cómo construir un caso de uso de negocio en esta arquitectura:
 
-The `npm run start` command builds your website locally and serves it through a development server, ready for you to view at http://localhost:3000/.
+- **Controlador:** `src/modules/products/presentation/controllers/products.controller.ts`
+- **Permisos:** Protegido con `@RequirePermissions('products:read')` y `@RequirePermissions('products:create')`.
+- **Casos de Uso:** `GetProductsUseCase` y `CreateProductUseCase`.
 
-Open `docs/intro.md` (this page) and edit some lines: the site **reloads automatically** and displays your changes.
+---
+
+## 🛠️ Guía Rápida para Crear un Nuevo Proyecto
+
+1. **Clonar el repositorio:** `git clone <repo-url> mi-microservicio`
+2. **Configurar `.env.development`:** Asignar la `JWT_PUBLIC_KEY` emitida por el `identity-service`.
+3. **Ejecutar en desarrollo:** `npm run start:dev`
+4. **Ver documentación Swagger:** `http://localhost:3000/api/docs`

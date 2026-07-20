@@ -1,99 +1,42 @@
 -- =============================================================================
--- SCRIPT DDL: Módulo Core (Autenticación, RBAC y Auditorías)
+-- SCRIPT DDL: seed-api (Resource Server & Business Sample Schema)
 -- Motor: PostgreSQL 14+
 -- =============================================================================
 
--- Extensiones necesarias
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- 1. TABLA: users
-CREATE TABLE IF NOT EXISTS users (
+-- 1. TABLA DE NEGOCIO: products (Ejemplo de Negocio)
+CREATE TABLE IF NOT EXISTS products (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    email VARCHAR(255) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    first_name VARCHAR(100) NOT NULL,
-    last_name VARCHAR(100) NOT NULL,
+    sku VARCHAR(100) NOT NULL UNIQUE,
+    name VARCHAR(255) NOT NULL,
+    description TEXT NULL,
+    price NUMERIC(19, 4) NOT NULL,
+    stock INTEGER NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT true,
-    is_super_admin BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMPTZ NULL,
-    created_by_id UUID NULL REFERENCES users(id) ON DELETE SET NULL
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
-CREATE INDEX IF NOT EXISTS idx_users_deleted_at ON users(deleted_at) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_products_sku ON products(sku);
+CREATE INDEX IF NOT EXISTS idx_products_is_active ON products(is_active);
 
--- 2. TABLA: roles
-CREATE TABLE IF NOT EXISTS roles (
+-- 2. TABLA DE SEGURIDAD: ip_access_controls
+CREATE TABLE IF NOT EXISTS ip_access_controls (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    code VARCHAR(50) NOT NULL UNIQUE,
-    name VARCHAR(100) NOT NULL,
-    description TEXT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMPTZ NULL,
-    created_by_id UUID NULL REFERENCES users(id) ON DELETE SET NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_roles_code ON roles(code);
-
--- 3. TABLA: permissions
-CREATE TABLE IF NOT EXISTS permissions (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    code VARCHAR(100) NOT NULL UNIQUE,
-    module VARCHAR(50) NOT NULL,
-    description TEXT NULL,
+    ip_address VARCHAR(45) NOT NULL UNIQUE,
+    type VARCHAR(20) NOT NULL,
+    reason TEXT NULL,
+    expires_at TIMESTAMPTZ NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX IF NOT EXISTS idx_permissions_code ON permissions(code);
-CREATE INDEX IF NOT EXISTS idx_permissions_module ON permissions(module);
+CREATE INDEX IF NOT EXISTS idx_ip_access_controls_ip ON ip_access_controls(ip_address);
 
--- 4. TABLA INTERMEDIA: user_roles
-CREATE TABLE IF NOT EXISTS user_roles (
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    role_id UUID NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
-    PRIMARY KEY (user_id, role_id)
-);
-
--- 5. TABLA INTERMEDIA: role_permissions
-CREATE TABLE IF NOT EXISTS role_permissions (
-    role_id UUID NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
-    permission_id UUID NOT NULL REFERENCES permissions(id) ON DELETE CASCADE,
-    PRIMARY KEY (role_id, permission_id)
-);
-
--- 6. TABLA INTERMEDIA: user_permissions (Sobrescrituras de Permisos por Usuario - Modelo B)
-CREATE TABLE IF NOT EXISTS user_permissions (
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    permission_id UUID NOT NULL REFERENCES permissions(id) ON DELETE CASCADE,
-    is_granted BOOLEAN NOT NULL DEFAULT true,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    created_by_id UUID NULL REFERENCES users(id) ON DELETE SET NULL,
-    PRIMARY KEY (user_id, permission_id)
-);
-
-CREATE INDEX IF NOT EXISTS idx_user_permissions_user_id ON user_permissions(user_id);
-
-
--- 7. TABLA: password_resets
-CREATE TABLE IF NOT EXISTS password_resets (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    token_hash VARCHAR(255) NOT NULL UNIQUE,
-    expires_at TIMESTAMPTZ NOT NULL,
-    used_at TIMESTAMPTZ NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX IF NOT EXISTS idx_password_resets_user_id ON password_resets(user_id);
-CREATE INDEX IF NOT EXISTS idx_password_resets_token_hash ON password_resets(token_hash);
-
--- 8. TABLA: audit_logs
+-- 3. TABLA DE AUDITORÍA: audit_logs
 CREATE TABLE IF NOT EXISTS audit_logs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NULL REFERENCES users(id) ON DELETE SET NULL,
+    user_id UUID NULL,
     action VARCHAR(20) NOT NULL,
     entity_name VARCHAR(100) NOT NULL,
     entity_id VARCHAR(100) NOT NULL,

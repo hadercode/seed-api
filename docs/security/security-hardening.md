@@ -1,6 +1,6 @@
 # 🛡️ Guía de Blindaje de Seguridad y Protección de la API
 
-Esta documentación describe la arquitectura, controles de seguridad y comportamientos del sistema ante intentos de ataque, bots de fuerza bruta o peticiones desde direcciones IP no autorizadas.
+Esta documentación describe la arquitectura, controles de seguridad y comportamientos de **`seed-api`** ante intentos de ataque, peticiones excesivas o accesos desde direcciones IP no autorizadas.
 
 ---
 
@@ -10,7 +10,7 @@ Esta documentación describe la arquitectura, controles de seguridad y comportam
 3. [Protección de Tasa de Peticiones (Rate Limiting)](#3-protección-de-tasa-de-peticiones-rate-limiting)
 4. [Protección de Cabeceras HTTP y Payload (Helmet)](#4-protección-de-cabeceras-http-y-payload-helmet)
 5. [Respuestas de Error Estándar JSend](#5-respuestas-de-error-estándar-jsend)
-6. [Guía para Desarrolladores y DevOps](#6-guía-para-desarrolladores-y-devops)
+6. [Guía para Desarrolladores](#6-guía-para-desarrolladores)
 
 ---
 
@@ -20,13 +20,13 @@ La API implementa una arquitectura defensiva en capas (Defense-in-Depth) respald
 
 ```mermaid
 flowchart TD
-    Req[Cliente HTTP] --> Proxy[Reverse Proxy / Cloudflare / Nginx]
+    Req[Cliente HTTP] --> Proxy[Reverse Proxy / Nginx / API Gateway]
     Proxy --> IpGuard[IpFilterGuard]
     IpGuard -->|IP en Blacklist| Blocked[HTTP 403 Forbidden]
     IpGuard -->|IP Permitida| RateGuard[ThrottlerGuard]
     RateGuard -->|Límite Excedido| RateLimit[HTTP 429 Too Many Requests]
     RateGuard -->|Bajo Límite| JwtGuard[JwtAuthGuard & RbacGuard]
-    JwtGuard --> Controller[AuthController / Business Controllers]
+    JwtGuard --> Controller[ProductsController / Business Controllers]
 ```
 
 ---
@@ -42,13 +42,12 @@ Las direcciones IP bloqueadas o permitidas se persisten en PostgreSQL a través 
 - `ip_address` (VARCHAR(45)): Dirección IPv4 o IPv6.
 - `type` (VARCHAR(20)): `'BLACKLIST'` (IP Bloqueada) o `'WHITELIST'` (IP Permitida).
 - `reason` (VARCHAR(255)): Motivo del registro o auto-bloqueo.
-- `is_active` (BOOLEAN): Estado activo de la regla.
 - `expires_at` (TIMESTAMPTZ): Expiración del bloqueo (`null` = Permanente).
 
 ### Caching de Alto Rendimiento en Memoria (`IpSecurityService`)
 Para evitar sobrecargar PostgreSQL en cada petición HTTP incidente:
 - `IpSecurityService` carga en memoria (`O(1)`) las IPs activas al iniciar la aplicación.
-- Si la API detecta comportamiento de atacante o intentos fallidos repetidos, invoca `IpSecurityService.blockIp(clientIp, reason)`, registrando la IP en la BD y sincronizándola inmediatamente en la caché.
+- Si la API detecta comportamiento de atacante, invoca `IpSecurityService.blockIp(clientIp, reason)`, registrando la IP en la BD y sincronizándola inmediatamente en la caché.
 
 ---
 
@@ -58,9 +57,7 @@ El sistema utiliza `@nestjs/throttler` configurado globalmente:
 
 ### Reglas de Tasa de Peticiones:
 - **Límite Global**: Máximo **60 peticiones por minuto** por dirección IP.
-- **Endpoints de Auth Sensibles (`/api/v1/auth/login` y `/api/v1/auth/forgot-password`)**:
-  - Decorados con `@Throttle({ default: { limit: 5, ttl: 60000 } })`.
-  - **Máximo 5 intentos por minuto** por IP para prevenir ataques de fuerza bruta con diccionarios de contraseñas.
+- **Endpoints de Negocio Sensibles**: Se pueden decorar individualmente con `@Throttle(...)` para ajustar los límites según la criticidad del servicio.
 
 ---
 
@@ -83,10 +80,10 @@ El sistema utiliza `@nestjs/throttler` configurado globalmente:
 
 ```json
 {
-  "status": "error",
-  "message": "Acceso denegado: Tu dirección IP está restringida por las políticas de seguridad de la API.",
-  "data": null,
-  "code": 403
+  "status": "fail",
+  "data": {
+    "message": "Acceso denegado: Tu dirección IP está restringida por las políticas de seguridad de la API."
+  }
 }
 ```
 
@@ -94,34 +91,33 @@ El sistema utiliza `@nestjs/throttler` configurado globalmente:
 
 ```json
 {
-  "status": "error",
-  "message": "ThrottlerException: Too Many Requests",
-  "data": null,
-  "code": 429
+  "status": "fail",
+  "data": {
+    "message": "ThrottlerException: Too Many Requests"
+  }
 }
 ```
 
 ---
 
-## 6. Guía para Desarrolladores y DevOps
+## 6. Guía para Desarrolladores
 
 ### Adición Manual de IP a la Lista Negra vía `IpSecurityService`
 ```typescript
-// Bloqueo manual o programático por 60 minutos
 await this.ipSecurityService.blockIp('192.168.1.100', 'Ataque de escaneo detectado', 60);
 ```
 
-### Extracción Limpia de la IP del Cliente en Controladores
+### Extracción Limpia de la IP del Cliente
 ```typescript
-@Post('endpoint-sensible')
+@Get('endpoint-sensible')
 async handler(@ClientIp() clientIp: string) {
   console.log('Petición recibida de:', clientIp);
 }
 ```
 
-### Variables de Entorno de Seguridad (`.env`)
+### Variables de Entorno de Seguridad (`.env.development`)
 ```env
-IP_BLACKLIST=192.168.1.50,10.0.0.99
+IP_BLACKLIST=
 IP_WHITELIST=
 RATE_LIMIT_TTL=60000
 RATE_LIMIT_MAX=60

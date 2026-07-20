@@ -1,97 +1,131 @@
-# Seed API
+# 🚀 Seed API - Plantilla Semilla para Microservicios (Resource Server RS256)
 
-**Seed API** es una semilla (*boilerplate/scaffold*) empresarial diseñada bajo una arquitectura modular y limpia, orientada a agilizar el desarrollo de APIs RESTful robustas y escalables. El objetivo principal de este proyecto es encapsular todas las necesidades transversales de una aplicación de producción (Infraestructura, Autenticación, RBAC, Logs, Almacenamiento, y Notificaciones), permitiendo a los desarrolladores enfocarse **exclusivamente** en la lógica de negocio particular de cada cliente.
+**Seed API** es la plantilla base (*boilerplate / scaffold*) estándar de la empresa basada en **NestJS y Clean Architecture**. 
 
-Con **Seed API**, iniciar un nuevo proyecto es tan simple como clonar el repositorio, configurar las variables de entorno y comenzar a replicar la estructura de módulos de negocio.
-
----
-
-## ✨ Características Principales y Módulos Incluidos
-
-### 🛡️ 1. Seguridad & Acceso (Core Auth)
-*   **Autenticación Completa:** Flujo robusto basado en JWT (*JSON Web Tokens*) que incluye login, registro, renovación automática mediante *Refresh Tokens* y recuperación de credenciales por medio de tokens seguros con expiración temporal.
-*   **Control de Acceso Basado en Roles (RBAC):** Gestión granular de accesos. El sistema valida de manera jerárquica y mediante *middlewares* tanto el **Rol** del usuario (ej: *Admin*, *Supervisor*, *Client*) como sus **Permisos** específicos (ej: `billing.write`, `users.delete`) antes de permitir la ejecución de cualquier controlador.
-
-### ⚙️ 2. Infraestructura & Configuración Extensible
-*   **Validación de Entorno Estricta:** Carga centralizada de variables de entorno (`.env`). La semilla cuenta con un validador que interrumpe el arranque del servidor si falta alguna variable crítica (como credenciales de base de datos o llaves criptográficas).
-*   **Manejador Global de Errores & Excepciones:** Interceptor unificado de fallos que previene caídas del servidor (*crashes*) y estandariza todas las respuestas de error en formato JSON, asegurando que jamás se expongan trazas de código o datos sensibles en entornos de producción.
-*   **Capa de Persistencia y Migraciones:** Configuración lista para el manejo de migraciones de base de datos y *seeders* automáticos para poblar el sistema inicial con roles, permisos y el primer usuario administrador.
-
-### 📊 3. Operaciones & Auditoría
-*   **Módulo de Bitácora (Audit Logs):** *Middleware* automatizado para el registro de auditoría. Almacena de forma persistente qué usuario ejecutó qué acción, en qué endpoint, la IP de origen y las mutaciones realizadas, facilitando el cumplimiento de normativas de seguridad empresarial.
-*   **Módulo de Notificaciones Agnóstico:** Abstracción para el envío de correos electrónicos y alertas. Preparado para alternar de manera transparente entre proveedores tradicionales (SMTP) y servicios cloud de alta disponibilidad (AWS SES, Mailgun, SendGrid) modificando únicamente el archivo de configuración.
-*   **Gestor de Almacenamiento Multimedia (Storage):** Servicio agnóstico de subida y manipulación de archivos. Cuenta con un controlador de almacenamiento local para entornos de desarrollo y abstracciones listas para conectar almacenamiento de objetos en la nube (AWS S3, Cloudflare R2, Supabase Storage).
+Está diseñada para servir como punto de partida inmediato en el desarrollo de **servicios y APIs de negocio de la organización** (ej: `billing-api`, `crm-api`, `inventory-api`).
 
 ---
 
-## 📂 Arquitectura de Carpetas (Enfoque Modular por Dominios)
+## 🏛️ Arquitectura de Seguridad Empresarial
 
-El código está estructurado de forma que la infraestructura común (`core/`) permanezca completamente separada de los módulos de cara al cliente (`modules/`). Para crear una nueva funcionalidad de negocio, simplemente duplica un módulo existente dentro de la carpeta correspondiente.
+`seed-api` actúa exclusivamente como un **Resource Server (Consumidor)** dentro del esquema de seguridad de la empresa. **NO maneja tablas de usuarios, contraseñas, login ni emisión de tokens**. Toda la autenticación reside en el **`identity-service`** (Servidor Central de Identidad / SSO).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Usuario
+    participant Frontend as App Web / Móvil
+    participant Identity as identity-service (IdP)
+    participant SeedAPI as Microservicio de Negocio (seed-api)
+
+    Usuario->>Frontend: 1. Ingresa credenciales (email/password)
+    Frontend->>Identity: 2. POST /api/v1/auth/login
+    Identity-->>Frontend: 3. Responde JWT firmado (con RS256 Clave Privada)
+    Note over Frontend: Almacena JWT con claims: sub, email, permissions[]
+
+    Usuario->>Frontend: 4. Interactúa con una función de negocio
+    Frontend->>SeedAPI: 5. GET /api/v1/products (Header Authorization: Bearer JWT)
+    Note over SeedAPI: Valida la firma del JWT con la Clave Pública RS256 (0 llamadas a BD)
+    Note over SeedAPI: Evalúa permissions[] o isSuperAdmin en memoria (Stateless)
+    SeedAPI-->>Frontend: 6. Responde 200 OK con los datos del recurso
+```
+
+---
+
+## ✨ Características Principales
+
+* **🛡️ Validación de Tokens RS256 Desacoplada (Latencia 0):** `seed-api` solo lee la `JWT_PUBLIC_KEY`. La firma de los tokens entrantes se valida en memoria sin sobrecargar ni consultar la base de datos de usuarios.
+* **⚡ Autorización Apátrida (Stateless RBAC):** La autorización de endpoints mediante `@RequirePermissions('products:read')` se evalúa analizando los *claims* (`permissions: string[]`) contenidos dentro del JWT.
+* **🏗️ Clean Architecture & Slices Verticales:** Estructura desacoplada y dividida en dominios (`Domain`, `Application`, `Infrastructure`, `Presentation`), facilitando la mantenibilidad a largo plazo.
+* **📊 Auditoría & Seguridad Perimetral:** Incluye interceptores automáticos de auditoría (`AuditLog`), listas de control de acceso por IP (`IpFilterGuard`), limitador de tasa de peticiones (`ThrottlerGuard`) y manejo global estandarizado de excepciones (formato JSend).
+* **📚 Documentación Interactiva Integrada:** Swagger UI autogenerado en `/api/docs` y portal Docusaurus para documentación viva.
+
+---
+
+## 📂 Estructura de Carpetas
 
 ```text
 src/
-├── core/                        # Núcleo del Sistema (Inmutable por proyecto)
-│   ├── auth/                    # Controladores, servicios y middlewares de autenticación
-│   ├── rbac/                    # Gestión de Roles, Permisos y interceptores de acceso
-│   ├── config/                  # Validación de entorno (.env) y constantes globales
-│   ├── errors/                  # Clases de excepciones personalizadas y manejador global
-│   ├── database/                # Conexión, modelos base, migraciones y seeders iniciales
-│   ├── logger/                  # Servicio de logs de sistema y auditoría de acciones
-│   ├── storage/                 # Abstracción para S3, Cloudflare R2 o almacenamiento local
-│   └── notifications/           # Motores de envío de correos y alertas (SMTP/Cloud Providers)
+├── core/                                 # Núcleo Transversal (Inmutable por proyecto)
+│   ├── infrastructure/
+│   │   ├── auth/                        # JwtAuthGuard, RbacGuard, JwtAsymmetricService
+│   │   ├── security/                    # IpFilterGuard, IpSecurityService
+│   │   ├── audit/                       # AuditInterceptor, RecordAuditLogUseCase
+│   │   └── http/                        # JSendResponseInterceptor, GlobalExceptionFilter
+│   └── domain/                          # Excepciones globales y contratos base
 │
-├── features/                     # Módulos de Negocio del Cliente (Extensible)
-│   ├── users/                   # Módulo base de administración de usuarios
-│   └── clientes/                # <-- Ejemplo de duplicación para añadir lógica de negocio
-│       ├── clientes.controller  # Orquestador de peticiones HTTP del dominio
-│       ├── clientes.service     # Capa puramente dedicada a las reglas de negocio
-│       ├── clientes.routes      # Definición de endpoints e inyección de middlewares RBAC
-│       └── clientes.model       # Definición de la estructura de datos o entidad
+├── modules/                             # Módulos de Negocio del Proyecto (Extensible)
+│   └── products/                        # Módulo de Ejemplo demostrativo de Clean Architecture
+│       ├── domain/                      # Entidad Product y Contrato IProductRepository
+│       ├── application/                 # Casos de Uso (GetProducts, CreateProduct)
+│       ├── infrastructure/              # Persistencia TypeORM (ProductOrmEntity, Repository)
+│       └── presentation/                # ProductsController y DTOs con Swagger
 │
-└── app.ts / main.ts             # Punto de entrada de la aplicación e inicialización
+├── database/                            # Seeders iniciales
+└── main.ts                              # Punto de entrada de la aplicación NestJS
 ```
 
 ---
 
-## 🛠️ Guía de Inicio Rápido
+## 🛠️ Guía de Inicio Rápido (Crear un Nuevo Microservicio)
 
-### Prerrequisitos
-*   Entorno de ejecución compatible con la tecnología elegida.
-*   **Docker** y **Docker Compose** instalado (Recomendado).
-
-### Paso 1: Clonar e Instalar Dependencias
-Clona este repositorio para usarlo como cimiento de tu nuevo software:
+### Paso 1: Clonar el Repositorio
 ```bash
-git clone https://github.com/tu-usuario/seed-api.git mi-nuevo-proyecto
-cd mi-nuevo-proyecto
-npm install # o el comando correspondiente a tu manejador de paquetes de preferencia
+git clone https://github.com/tu-empresa/seed-api.git mi-nuevo-microservicio
+cd mi-nuevo-microservicio
+npm install
 ```
 
 ### Paso 2: Configurar las Variables de Entorno
-Copia el archivo de plantilla provisto en la raíz y edita los valores con las credenciales correspondientes a tu nuevo entorno:
+Copia la plantilla de desarrollo y configura la clave pública del servidor de identidad:
 ```bash
-cp .env.example .env
+cp .env.example .env.development
 ```
 
-### Paso 3: Levantar el Entorno Local mediante Docker
-Inicia los servicios de base de datos, almacenamiento local y herramientas de caché de manera automatizada:
-```bash
-docker-compose up -d
+En `.env.development`:
+```env
+PORT=3000
+NODE_ENV=development
+
+# Clave Pública RS256 del Identity Server
+JWT_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n..."
+
+# Base de Datos PostgreSQL del nuevo microservicio
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_DATABASE=mi_nuevo_microservicio_db
+DB_SYNCHRONIZE=true
 ```
 
-### Paso 4: Ejecutar Migraciones y Seeders Iniciales
-Aplica el esquema de base de datos base y crea los roles, permisos y el usuario inicial del sistema:
+### Paso 3: Ejecutar Migraciones / Seeding de Ejemplo
 ```bash
-npm run db:migrate
-npm run db:seed
+npm run seed
 ```
 
-### Paso 5: Iniciar en Modo Desarrollo
-Arranca el servidor local con recarga en caliente (*hot-reload*):
+### Paso 4: Iniciar en Modo Desarrollo
 ```bash
-npm run dev
+npm run start:dev
 ```
+* La API estará escuchando en `http://localhost:3000`.
+* La documentación interactiva Swagger estará disponible en `http://localhost:3000/api/docs`.
+
+---
+
+## 🧪 Pruebas Automatizadas
+
+Ejecutar la suite completa de pruebas unitarias e integración:
+```bash
+npm run test
+```
+
+Verificar la compilación estricta de tipos de TypeScript:
+```bash
+npx tsc --noEmit
+```
+
 ---
 
 ## 📝 Licencia
-Este proyecto está bajo la Licencia MIT. Puedes utilizarlo, modificarlo y distribuirlo libremente para proyectos personales o comerciales de tus clientes.
+Propiedad exclusiva para uso interno de la organización.

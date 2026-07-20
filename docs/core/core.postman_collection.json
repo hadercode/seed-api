@@ -1,78 +1,15 @@
 {
   "info": {
-    "name": "Módulo Core API Collection",
-    "description": "Colección de endpoints para Autenticación RS256, RBAC, Auditorías y Recuperación de Contraseñas del módulo core.",
+    "name": "Seed API (Resource Server) Collection",
+    "description": "Colección de endpoints para seed-api demostrando el consumo de recursos de negocio protegidos por JWT RS256.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Auth",
+      "name": "Products (Ejemplo de Negocio)",
       "item": [
         {
-          "name": "Login",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/auth/login",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "auth", "login"]
-            }
-          }
-        },
-        {
-          "name": "Forgot Password",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"user@example.com\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/auth/forgot-password",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "auth", "forgot-password"]
-            }
-          }
-        },
-        {
-          "name": "Reset Password",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"token\": \"<RESET_TOKEN_HERE>\",\n  \"newPassword\": \"NewPassword123!\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/auth/reset-password",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "auth", "reset-password"]
-            }
-          }
-        },
-        {
-          "name": "Get Profile (Me)",
+          "name": "Get Products",
           "request": {
             "method": "GET",
             "header": [
@@ -82,9 +19,34 @@
               }
             ],
             "url": {
-              "raw": "{{BASE_URL}}/api/v1/auth/me",
+              "raw": "{{BASE_URL}}/api/v1/products",
               "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "auth", "me"]
+              "path": ["api", "v1", "products"]
+            }
+          }
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ACCESS_TOKEN}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"PROD-100\",\n  \"name\": \"Silla Ergonómica\",\n  \"description\": \"Silla ergonómica de oficina\",\n  \"price\": 249.99,\n  \"stock\": 20\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/products",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "products"]
             }
           }
         }

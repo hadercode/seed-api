@@ -1,79 +1,15 @@
 {
   "info": {
-    "_postman_id": "seed-api-global-collection-v1",
-    "name": "Seed API - Complete Workspace Collection",
-    "description": "Colección Global de API Endpoints consolidados para el proyecto Seed API (incluye Core, Users, Roles y módulos futuros).",
+    "name": "Seed API Global Postman Collection",
+    "description": "Colección global de endpoints para seed-api Resource Server.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Core & Auth",
+      "name": "Products",
       "item": [
         {
-          "name": "Login",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/auth/login",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "auth", "login"]
-            }
-          }
-        },
-        {
-          "name": "Forgot Password",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"user@example.com\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/auth/forgot-password",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "auth", "forgot-password"]
-            }
-          }
-        },
-        {
-          "name": "Reset Password",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"token\": \"<RESET_TOKEN_HERE>\",\n  \"newPassword\": \"NewPassword123!\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/auth/reset-password",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "auth", "reset-password"]
-            }
-          }
-        },
-        {
-          "name": "Get Profile (Me)",
+          "name": "Get Products",
           "request": {
             "method": "GET",
             "header": [
@@ -83,267 +19,34 @@
               }
             ],
             "url": {
-              "raw": "{{BASE_URL}}/api/v1/auth/me",
+              "raw": "{{BASE_URL}}/api/v1/products",
               "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "auth", "me"]
+              "path": ["api", "v1", "products"]
             }
           }
-        }
-      ]
-    },
-    {
-      "name": "Users",
-      "item": [
+        },
         {
-          "name": "1. Crear Usuario (Token 48h)",
+          "name": "Create Product",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ACCESS_TOKEN}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"nuevo.usuario@empresa.com\",\n  \"firstName\": \"Nuevo\",\n  \"lastName\": \"Usuario\",\n  \"roleIds\": []\n}"
+              "raw": "{\n  \"sku\": \"PROD-100\",\n  \"name\": \"Silla Ergonómica\",\n  \"description\": \"Silla ergonómica de oficina\",\n  \"price\": 249.99,\n  \"stock\": 20\n}"
             },
             "url": {
-              "raw": "{{BASE_URL}}/api/v1/users",
+              "raw": "{{BASE_URL}}/api/v1/products",
               "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "users"]
-            }
-          }
-        },
-        {
-          "name": "2. Activar Cuenta de Usuario",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"token\": \"{{activationToken}}\",\n  \"newPassword\": \"SecurePassword123!\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/users/activate",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "users", "activate"]
-            }
-          }
-        },
-        {
-          "name": "3. Reenviar Enlace de Activación (48h)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/users/:userId/resend-activation",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "users", ":userId", "resend-activation"],
-              "variable": [
-                { "key": "userId", "value": "USER_ID_HERE" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "4. Listar Usuarios Paginados",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/users?page=1&limit=10&search=&isActive=true",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "users"],
-              "query": [
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "10" },
-                { "key": "search", "value": "" },
-                { "key": "isActive", "value": "true" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "5. Detalle de Usuario por ID",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/users/:userId",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "users", ":userId"],
-              "variable": [
-                { "key": "userId", "value": "USER_ID_HERE" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "6. Actualizar Usuario",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Nuevo Nombre\",\n  \"lastName\": \"Nuevo Apellido\",\n  \"roleIds\": []\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/users/:userId",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "users", ":userId"],
-              "variable": [
-                { "key": "userId", "value": "USER_ID_HERE" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "7. Eliminar Usuario (Soft Delete)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/users/:userId",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "users", ":userId"],
-              "variable": [
-                { "key": "userId", "value": "USER_ID_HERE" }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Roles",
-      "item": [
-        {
-          "name": "1. Listar Roles Paginados",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/roles?page=1&limit=10&search=&isActive=true",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "roles"],
-              "query": [
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "10" },
-                { "key": "search", "value": "" },
-                { "key": "isActive", "value": "true" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "2. Detalle de Rol por ID",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/roles/:roleId",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "roles", ":roleId"],
-              "variable": [
-                { "key": "roleId", "value": "ROLE_ID_HERE" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "3. Crear Nuevo Rol",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"code\": \"AUDITOR\",\n  \"name\": \"Auditor de Operaciones\",\n  \"description\": \"Rol de solo lectura para reportes e inspecciones\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/roles",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "roles"]
-            }
-          }
-        },
-        {
-          "name": "4. Editar Rol",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Auditor Senior de Operaciones\",\n  \"description\": \"Rol de solo lectura para auditorías internas y externas\"\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/roles/:roleId",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "roles", ":roleId"],
-              "variable": [
-                { "key": "roleId", "value": "ROLE_ID_HERE" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "5. Activar / Desactivar Rol",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"isActive\": false\n}"
-            },
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/roles/:roleId/status",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "roles", ":roleId", "status"],
-              "variable": [
-                { "key": "roleId", "value": "ROLE_ID_HERE" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "6. Eliminar Rol (Solo si usersCount === 0)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/roles/:roleId",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "roles", ":roleId"],
-              "variable": [
-                { "key": "roleId", "value": "ROLE_ID_HERE" }
-              ]
+              "path": ["api", "v1", "products"]
             }
           }
         }
@@ -357,10 +60,6 @@
     },
     {
       "key": "ACCESS_TOKEN",
-      "value": ""
-    },
-    {
-      "key": "activationToken",
       "value": ""
     }
   ]
