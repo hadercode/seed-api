@@ -1,3 +1,7 @@
+import { IsEmail, IsNotEmpty } from 'class-validator';
+
 export class RequestPasswordResetDto {
+  @IsEmail({}, { message: 'El correo electrónico no tiene un formato válido' })
+  @IsNotEmpty({ message: 'El correo electrónico es requerido' })
   email!: string;
 }
