@@ -14,9 +14,7 @@ const config: Config = {
   },
   themes: ['@docusaurus/theme-mermaid'],
 
-  future: {
-    v4: true,
-  },
+
 
   url: 'https://seed-api.example.com',
   baseUrl: '/',
