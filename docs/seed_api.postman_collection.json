@@ -79,7 +79,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{accessToken}}"
+                "value": "Bearer {{ACCESS_TOKEN}}"
               }
             ],
             "url": {
@@ -100,7 +100,7 @@
             "method": "POST",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "body": {
               "mode": "raw",
@@ -137,7 +137,7 @@
             "method": "POST",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "url": {
               "raw": "{{BASE_URL}}/api/v1/users/:userId/resend-activation",
@@ -154,7 +154,7 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "url": {
               "raw": "{{BASE_URL}}/api/v1/users?page=1&limit=10&search=&isActive=true",
@@ -174,7 +174,7 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "url": {
               "raw": "{{BASE_URL}}/api/v1/users/:userId",
@@ -192,7 +192,7 @@
             "method": "PUT",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "body": {
               "mode": "raw",
@@ -213,7 +213,7 @@
           "request": {
             "method": "DELETE",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "url": {
               "raw": "{{BASE_URL}}/api/v1/users/:userId",
@@ -235,7 +235,7 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "url": {
               "raw": "{{BASE_URL}}/api/v1/roles?page=1&limit=10&search=&isActive=true",
@@ -255,7 +255,7 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "url": {
               "raw": "{{BASE_URL}}/api/v1/roles/:roleId",
@@ -273,7 +273,7 @@
             "method": "POST",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "body": {
               "mode": "raw",
@@ -292,7 +292,7 @@
             "method": "PUT",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "body": {
               "mode": "raw",
@@ -314,7 +314,7 @@
             "method": "PATCH",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "body": {
               "mode": "raw",
@@ -335,7 +335,7 @@
           "request": {
             "method": "DELETE",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
             ],
             "url": {
               "raw": "{{BASE_URL}}/api/v1/roles/:roleId",
@@ -356,7 +356,7 @@
       "value": "http://localhost:3000"
     },
     {
-      "key": "accessToken",
+      "key": "ACCESS_TOKEN",
       "value": ""
     },
     {

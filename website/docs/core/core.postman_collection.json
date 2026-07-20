@@ -78,7 +78,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{accessToken}}"
+                "value": "Bearer {{ACCESS_TOKEN}}"
               }
             ],
             "url": {
@@ -97,7 +97,7 @@
       "value": "http://localhost:3000"
     },
     {
-      "key": "accessToken",
+      "key": "ACCESS_TOKEN",
       "value": ""
     }
   ]

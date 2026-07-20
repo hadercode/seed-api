@@ -12,7 +12,7 @@
       "type": "string"
     },
     {
-      "key": "accessToken",
+      "key": "ACCESS_TOKEN",
       "value": "",
       "type": "string"
     }
@@ -22,7 +22,7 @@
     "bearer": [
       {
         "key": "token",
-        "value": "{{accessToken}}",
+        "value": "{{ACCESS_TOKEN}}",
         "type": "string"
       }
     ]
